@@ -11,7 +11,8 @@ class Tile:
     base: str
     relief: str = 'flat'
     cover: str = 'none'
-    river: bool = False        # a river on (or along an edge of) the tile
+    river: bool = False        # a river on the tile, as Civ1 and Civ2 have them
+    river_edges: frozenset = field(default_factory=frozenset)  # edges a river runs along: 'ne', 'e', 'se', 'sw', 'w', 'nw'
     extras: frozenset = field(default_factory=frozenset)  # 'ice', 'oasis', 'floodplains'
 
     @property
@@ -75,14 +76,16 @@ def from_civ1(letters, neighbours=None):
 def civ1_letter(t):
     """Civ1's one terrain for a tile: mountains, then hills, then cover, then a river, then the base."""
     if t.water:
-        return 'A' if 'ice' in t.extras else 'O'
+        return 'O'  # sea ice stays sea: as Arctic it would join the Americas to Eurasia over the pole
     if t.relief == 'mountains':
         return 'M'
     if t.relief == 'hills':
         return 'H'
     if t.cover != 'none':
         return {'forest': 'F', 'jungle': 'J', 'marsh': 'S'}[t.cover]
-    if t.river and t.base in ('grass', 'plains', 'desert'):
+    # A river along an edge has a bank on each side; Civ1's river is on one tile, so take the bank whose east,
+    # north-east or north-west edge it is (one tile per edge, with no gaps along a chain).
+    if (t.river or t.river_edges & {'e', 'ne', 'nw'}) and t.base in ('grass', 'plains', 'desert'):
         return 'R'
     return {'grass': 'G', 'plains': 'P', 'desert': 'D', 'tundra': 'T', 'snow': 'A'}[t.base]
 
