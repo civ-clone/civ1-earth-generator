@@ -1,10 +1,5 @@
 import EarthStartTile, { StartTilesBySize } from './EarthStartTile';
-import {
-  civ5EarthGeneratorId,
-  earthGeneratorId,
-  earthMapKey,
-  sizeKey,
-} from './EarthMap';
+import { earthMapKey, sizeKey } from './EarthMap';
 import { earthMaps } from './EarthMaps';
 import { hexEarthMaps } from './HexEarthMaps';
 import { instance as earthStartTileRegistryInstance } from './EarthStartTileRegistry';
@@ -17,13 +12,8 @@ const [original] = earthMaps,
       startTiles,
     })),
     ...hexEarthMaps.map(
-      ({ key, map: { topologyId, width, height }, startTiles }) => ({
-        key: earthMapKey(
-          topologyId,
-          key === 'civ5' ? civ5EarthGeneratorId : earthGeneratorId,
-          width,
-          height
-        ),
+      ({ generatorId, map: { topologyId, width, height }, startTiles }) => ({
+        key: earthMapKey(topologyId, generatorId, width, height),
         startTiles,
       })
     ),

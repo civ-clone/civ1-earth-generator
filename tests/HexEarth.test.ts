@@ -4,7 +4,10 @@ import Earth, {
   earthGeneratorId,
 } from '../Earth';
 import { getHexEarthMap, hexEarthMaps } from '../HexEarthMaps';
-import { isEarthGeneratorId } from '../EarthMap';
+import { earthMapKey, isEarthGeneratorId } from '../EarthMap';
+import { Coordinates } from '../CivilizationStartTile';
+import Forest from '@civ-clone/base-terrain-forest/Forest';
+import Tundra from '@civ-clone/base-terrain-tundra/Tundra';
 import Civ1TerrainConverter from '../Civ1TerrainConverter';
 import EarthStartTile from '../EarthStartTile';
 import Grassland from '@civ-clone/base-terrain-grassland/Grassland';
@@ -24,7 +27,11 @@ import { expect } from 'chai';
 import { instance as earthStartTileRegistryInstance } from '../EarthStartTileRegistry';
 import '../registerEarthStartTiles';
 
-const civ5Sizes = [
+// civ1-world-civilizations' 12 start tiles, which it registers itself.
+const worldCivilizations: {
+    [civilization: string]: { [key: string]: Coordinates };
+  } = require('../tools/earth-maps/world-civilizations-hex.json'),
+  civ5Sizes = [
     [56, 36],
     [66, 42],
     [80, 52],
@@ -37,8 +44,7 @@ const civ5Sizes = [
       width: () => map.map.width,
       height: () => map.map.height,
       topologyId: () => 'hex-odd-r',
-      generatorId: () =>
-        map.key === 'civ5' ? civ5EarthGeneratorId : earthGeneratorId,
+      generatorId: () => map.generatorId,
       get: (x: number, y: number) => ({ x, y }),
     } as unknown as World),
   terrainOf = (map: HexEarthMap): Terrain[] => {
@@ -56,14 +62,14 @@ const civ5Sizes = [
 describe('Earth on the hexagonal grid', (): void => {
   it("comes as Civilization's Earth and Civilization V's, each in Civilization V's sizes", (): void => {
     expect(
-      hexEarthMaps.map(({ key, map: { width, height } }) => [
-        key,
+      hexEarthMaps.map(({ generatorId, map: { width, height } }) => [
+        generatorId,
         width,
         height,
       ])
     ).eql([
-      ...civ5Sizes.map(([w, h]) => ['civilization', w, h]),
-      ...civ5Sizes.map(([w, h]) => ['civ5', w, h]),
+      ...civ5Sizes.map(([w, h]) => ['earth', w, h]),
+      ...civ5Sizes.map(([w, h]) => ['earth-civ5', w, h]),
     ]);
   });
 
@@ -94,7 +100,11 @@ describe('Earth on the hexagonal grid', (): void => {
 
     expect([generator.width(), generator.height()]).eql([80, 52]);
     expect(await generator.generate()).lengthOf(80 * 52);
-    expect(getHexEarthMap('civilization', 1, 1).map.width).equal(80);
+    expect(getHexEarthMap('earth', 1, 1).map.width).equal(80);
+    expect(() => getHexEarthMap('civ2-earth', 80, 52)).throw(
+      TypeError,
+      "there's no hexagonal Earth for 'civ2-earth'"
+    );
   });
 
   it("uses the rule set's terrain converter when one is registered", async (): Promise<void> => {
@@ -120,47 +130,73 @@ describe('Earth on the hexagonal grid', (): void => {
 
   hexEarthMaps.forEach((map) => {
     const { width, height } = map.map,
-      name = `${map.key} ${width} x ${height}`,
+      civ5 = map.generatorId === civ5EarthGeneratorId,
+      name = `${map.generatorId} ${width} x ${height}`,
       // Civilization V's Tiny Earth is too small for 26 civilizations 5 apart.
-      gap = map.key === 'civ5' && width === 56 ? 4 : 5;
+      gap = civ5 && width === 56 ? 4 : 5,
+      // Every start on this map: Civilization's 14, then civ1-world-civilizations' 12.
+      starts: [string, Coordinates][] = [
+        ...map.startTiles.map(
+          ([CivilizationType, coordinates]): [string, Coordinates] => [
+            CivilizationType.name,
+            coordinates,
+          ]
+        ),
+        ...Object.entries(worldCivilizations).map(
+          ([civilization, byMap]): [string, Coordinates] => [
+            civilization,
+            byMap[`hex-odd-r/${map.generatorId}/${width}x${height}`],
+          ]
+        ),
+      ];
 
     describe(name, (): void => {
       it('generates a World of its own size', async (): Promise<void> => {
-        const generator =
-          map.key === 'civ5'
-            ? new Civ5Earth(height, width, { topologyId: 'hex-odd-r' })
-            : new Earth(height, width, { topologyId: 'hex-odd-r' });
+        const generator = civ5
+          ? new Civ5Earth(height, width, { topologyId: 'hex-odd-r' })
+          : new Earth(height, width, { topologyId: 'hex-odd-r' });
 
         expect([generator.width(), generator.height()]).eql([width, height]);
         expect(await generator.generate()).lengthOf(width * height);
       });
 
-      it(`starts every civilization on Grassland, Plains or River, at least ${gap} hexes apart`, (): void => {
+      it(`starts all 26 civilizations on Grassland, Plains or River, at least ${gap} hexes apart`, (): void => {
         const terrain = terrainOf(map),
           topology = new HexOddRTopology(width, height);
 
-        map.startTiles.forEach(([, { x, y }], i) => {
+        expect(starts).lengthOf(26);
+
+        starts.forEach(([civilization, { x, y }], i) => {
+          // Chukotka has no Grassland, Plains or River near it on Civilization V's larger maps.
+          const allowed =
+            civilization === 'Chukchi'
+              ? [Grassland, Plains, River, Tundra, Forest]
+              : [Grassland, Plains, River];
+
           expect(
-            [Grassland, Plains, River].some(
-              (Type) => terrain[y * width + x] instanceof Type
-            ),
-            `(${x}, ${y})`
+            allowed.some((Type) => terrain[y * width + x] instanceof Type),
+            `${civilization} at (${x}, ${y})`
           ).true;
 
-          map.startTiles.slice(i + 1).forEach(([, other]) => {
+          starts.slice(i + 1).forEach(([other, coordinates]) => {
             expect(
-              topology.distance(x, y, other.x, other.y)
+              topology.distance(x, y, coordinates.x, coordinates.y),
+              `${civilization} and ${other}`
             ).greaterThanOrEqual(gap);
           });
         });
       });
 
-      it('keeps only the hills most tied to ranges', (): void => {
+      it('keeps 7% of its land as hills, or every hill when there are fewer', (): void => {
         const terrain = terrainOf(map),
           land = terrain.filter((tile) => !(tile instanceof Ocean)).length,
-          hills = terrain.filter((tile) => tile instanceof Hills).length;
+          layeredHills = decodeLayeredMap(map.map).filter(
+            ({ relief }) => relief === 'hills'
+          ).length;
 
-        expect(hills).lessThanOrEqual(Math.round(0.07 * land));
+        expect(terrain.filter((tile) => tile instanceof Hills).length).equal(
+          Math.min(layeredHills, Math.round(0.07 * land))
+        );
       });
 
       it('gives each civilization its start tile on this map', (): void => {
@@ -175,19 +211,46 @@ describe('Earth on the hexagonal grid', (): void => {
     });
   });
 
-  it("refuses a start tile on a map the civilization hasn't one for", (): void => {
-    const [startTile] = earthStartTileRegistryInstance.entries();
+  it("has no start tile on a map the civilization hasn't one for", (): void => {
+    const [startTile] = earthStartTileRegistryInstance.entries(),
+      world = worldOf({
+        generatorId: earthGeneratorId,
+        map: { width: 10, height: 10, topologyId: 'hex-odd-r', base: '' },
+        startTiles: [],
+      });
 
-    expect(() =>
-      startTile.startTileForMap(
-        worldOf({
-          key: 'civilization',
-          map: { width: 10, height: 10, topologyId: 'hex-odd-r', base: '' },
-          startTiles: [],
-        })
-      )
-    ).throw(TypeError, "on the Earth's 'hex-odd-r/civilization/10x10' map");
     expect(startTile).instanceOf(EarthStartTile);
+    expect((startTile as EarthStartTile).startTileForMapOrNull(world)).null;
+    expect(() => startTile.startTileForMap(world)).throw(
+      TypeError,
+      "on the Earth's 'hex-odd-r/earth/10x10' map"
+    );
+  });
+
+  it('keys a start tile by grid, Earth and size off the square grid', (): void => {
+    expect(earthMapKey('square', 'earth', 80, 50)).equal('80x50');
+    expect(earthMapKey('hex-odd-r', 'earth-civ5', 80, 52)).equal(
+      'hex-odd-r/earth-civ5/80x52'
+    );
+    expect(() => earthMapKey('hex-odd-r', null, 80, 52)).throw(
+      TypeError,
+      "a world made by 'null' isn't on one of the Earths"
+    );
+  });
+
+  it('refuses a topology of another size than the Earth it lays out', (): void => {
+    expect(
+      () =>
+        new Earth(100, 160, {
+          topology: new HexOddRTopology(160, 100),
+        })
+    ).throw(
+      TypeError,
+      'the topology given is for 160 x 100, but the Earth there is 80 x 52'
+    );
+    expect(
+      new Earth(52, 80, { topology: new HexOddRTopology(80, 52) }).width()
+    ).equal(80);
   });
 });
 
@@ -223,8 +286,7 @@ describe('Civ1TerrainConverter', (): void => {
   });
 
   it('keeps the share of land given as hills, those with the most mountains and hills around them first', (): void => {
-    // Six land tiles at 1/6 keep one hill: the one by the mountains. The sea keeps the first hill from them round the
-    //  wrap.
+    // Six land tiles at 1/6 keep one hill: the one by the mountains, which the sea keeps from the first hill.
     expect(
       convert(
         {
@@ -249,38 +311,85 @@ describe('Civ1TerrainConverter', (): void => {
     ]);
   });
 
-  it("keeps sea ice as sea, so it doesn't join the continents", (): void => {
+  it("keeps sea ice as sea, so it doesn't join the continents, and has no use for other extras", (): void => {
     expect(
       convert({
-        width: 2,
+        width: 4,
         height: 1,
         topologyId: 'square',
-        base: 'OC',
-        extras: '11',
+        base: 'OCTD',
+        extras: '1112',
       })
-    ).eql(['Ocean', 'Ocean']);
+    ).eql(['Ocean', 'Ocean', 'Tundra', 'Desert']);
   });
 
   it('makes one bank of a river along an edge River, so it stays one tile wide', (): void => {
-    // A river between (0, 0) and (1, 0): (0, 0)'s east edge (bit 1) and (1, 0)'s west edge (bit 4). Only the bank whose
-    //  east edge it is becomes River.
+    // Rivers between (0, 0) and (1, 0) along an east edge, and between (2, 0) and its north-east and north-west
+    //  neighbours on the wrapped row 1, (2, 1) and (1, 1). Bits: ne 1, e 2, se 4, sw 8, w 16, nw 32.
     expect(
       convert({
         width: 4,
         height: 2,
         topologyId: 'hex-odd-r',
         base: 'GGGG\nGGGG',
-        riverEdges: '2g..\n....',
+        riverEdges: '2gx.\n.48.',
       })
     ).eql([
+      'River',
+      'Grassland',
       'River',
       'Grassland',
       'Grassland',
       'Grassland',
       'Grassland',
       'Grassland',
+    ]);
+  });
+
+  it('makes the north or east bank River on the square grid', (): void => {
+    // Square bits: n 1, e 2, s 4, w 8. A river between (0, 0) and (0, 1), and between (1, 1) and (2, 1).
+    expect(
+      convert({
+        width: 4,
+        height: 2,
+        topologyId: 'square',
+        base: 'GGGG\nGGGG',
+        riverEdges: '4...\n128.',
+      })
+    ).eql([
       'Grassland',
       'Grassland',
+      'Grassland',
+      'Grassland',
+      'River',
+      'River',
+      'Grassland',
+      'Grassland',
+    ]);
+  });
+
+  it('keeps the earlier of two hills that score the same', (): void => {
+    expect(
+      convert(
+        {
+          width: 8,
+          height: 2,
+          topologyId: 'hex-odd-r',
+          base: 'GGGGGGGG\nOOOOOOOO',
+          relief: '.h...h..\n........',
+        },
+        1 / 8
+      )
+    ).eql([
+      'Grassland',
+      'Hills',
+      'Grassland',
+      'Grassland',
+      'Grassland',
+      'Grassland',
+      'Grassland',
+      'Grassland',
+      ...Array(8).fill('Ocean'),
     ]);
   });
 });

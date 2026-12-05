@@ -21,7 +21,7 @@ import HexEarthMap from '../../HexEarthMap';
 // `tools/earth-maps/hex/generate_hex.py`, which also places the start tiles, at least
 // 5 hexes apart (civ-clone/web-renderer#1555).
 export const civilizationEarth104x64: HexEarthMap = {
-  key: 'civilization',
+  generatorId: 'earth',
   map: {
     width: 104,
     height: 64,

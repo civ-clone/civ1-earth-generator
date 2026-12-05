@@ -7,7 +7,7 @@ const Civilizations_1 = require("@civ-clone/civ1-civilization/Civilizations");
 // `tools/earth-maps/hex/generate_hex.py`, which also places the start tiles, at least
 // 5 hexes apart (civ-clone/web-renderer#1555).
 exports.civ5Earth66x42 = {
-    key: 'civ5',
+    generatorId: 'earth-civ5',
     map: {
         width: 66,
         height: 42,

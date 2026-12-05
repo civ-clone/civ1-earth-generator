@@ -1,504 +1,504 @@
 {
   "Australian": {
-    "hex-odd-r/civ5/104x64": {
+    "hex-odd-r/earth-civ5/104x64": {
       "x": 91,
       "y": 52
     },
-    "hex-odd-r/civ5/128x80": {
+    "hex-odd-r/earth-civ5/128x80": {
       "x": 112,
       "y": 65
     },
-    "hex-odd-r/civ5/56x36": {
+    "hex-odd-r/earth-civ5/56x36": {
       "x": 48,
       "y": 29
     },
-    "hex-odd-r/civ5/66x42": {
+    "hex-odd-r/earth-civ5/66x42": {
       "x": 58,
       "y": 34
     },
-    "hex-odd-r/civ5/80x52": {
+    "hex-odd-r/earth-civ5/80x52": {
       "x": 69,
       "y": 42
     },
-    "hex-odd-r/civilization/104x64": {
+    "hex-odd-r/earth/104x64": {
       "x": 99,
       "y": 58
     },
-    "hex-odd-r/civilization/128x80": {
+    "hex-odd-r/earth/128x80": {
       "x": 122,
       "y": 71
     },
-    "hex-odd-r/civilization/56x36": {
+    "hex-odd-r/earth/56x36": {
       "x": 54,
       "y": 30
     },
-    "hex-odd-r/civilization/66x42": {
+    "hex-odd-r/earth/66x42": {
       "x": 62,
       "y": 38
     },
-    "hex-odd-r/civilization/80x52": {
+    "hex-odd-r/earth/80x52": {
       "x": 76,
       "y": 46
     }
   },
   "Brazilian": {
-    "hex-odd-r/civ5/104x64": {
+    "hex-odd-r/earth-civ5/104x64": {
       "x": 34,
       "y": 44
     },
-    "hex-odd-r/civ5/128x80": {
+    "hex-odd-r/earth-civ5/128x80": {
       "x": 42,
       "y": 56
     },
-    "hex-odd-r/civ5/56x36": {
+    "hex-odd-r/earth-civ5/56x36": {
       "x": 17,
       "y": 26
     },
-    "hex-odd-r/civ5/66x42": {
+    "hex-odd-r/earth-civ5/66x42": {
       "x": 21,
       "y": 29
     },
-    "hex-odd-r/civ5/80x52": {
+    "hex-odd-r/earth-civ5/80x52": {
       "x": 26,
       "y": 36
     },
-    "hex-odd-r/civilization/104x64": {
+    "hex-odd-r/earth/104x64": {
       "x": 26,
       "y": 48
     },
-    "hex-odd-r/civilization/128x80": {
+    "hex-odd-r/earth/128x80": {
       "x": 33,
       "y": 60
     },
-    "hex-odd-r/civilization/56x36": {
+    "hex-odd-r/earth/56x36": {
       "x": 14,
       "y": 26
     },
-    "hex-odd-r/civilization/66x42": {
+    "hex-odd-r/earth/66x42": {
       "x": 16,
       "y": 31
     },
-    "hex-odd-r/civilization/80x52": {
+    "hex-odd-r/earth/80x52": {
       "x": 20,
       "y": 38
     }
   },
   "Chukchi": {
-    "hex-odd-r/civ5/104x64": {
+    "hex-odd-r/earth-civ5/104x64": {
       "x": 98,
       "y": 7
     },
-    "hex-odd-r/civ5/128x80": {
+    "hex-odd-r/earth-civ5/128x80": {
       "x": 121,
       "y": 8
     },
-    "hex-odd-r/civ5/56x36": {
+    "hex-odd-r/earth-civ5/56x36": {
       "x": 49,
       "y": 5
     },
-    "hex-odd-r/civ5/66x42": {
+    "hex-odd-r/earth-civ5/66x42": {
       "x": 58,
       "y": 6
     },
-    "hex-odd-r/civ5/80x52": {
+    "hex-odd-r/earth-civ5/80x52": {
       "x": 75,
       "y": 5
     },
-    "hex-odd-r/civilization/104x64": {
+    "hex-odd-r/earth/104x64": {
       "x": 93,
       "y": 10
     },
-    "hex-odd-r/civilization/128x80": {
+    "hex-odd-r/earth/128x80": {
       "x": 114,
       "y": 13
     },
-    "hex-odd-r/civilization/56x36": {
+    "hex-odd-r/earth/56x36": {
       "x": 51,
       "y": 5
     },
-    "hex-odd-r/civilization/66x42": {
+    "hex-odd-r/earth/66x42": {
       "x": 60,
       "y": 6
     },
-    "hex-odd-r/civilization/80x52": {
+    "hex-odd-r/earth/80x52": {
       "x": 71,
       "y": 8
     }
   },
   "Ethiopian": {
-    "hex-odd-r/civ5/104x64": {
+    "hex-odd-r/earth-civ5/104x64": {
       "x": 58,
       "y": 33
     },
-    "hex-odd-r/civ5/128x80": {
+    "hex-odd-r/earth-civ5/128x80": {
       "x": 71,
       "y": 41
     },
-    "hex-odd-r/civ5/56x36": {
+    "hex-odd-r/earth-civ5/56x36": {
       "x": 32,
       "y": 19
     },
-    "hex-odd-r/civ5/66x42": {
+    "hex-odd-r/earth-civ5/66x42": {
       "x": 36,
       "y": 25
     },
-    "hex-odd-r/civ5/80x52": {
+    "hex-odd-r/earth-civ5/80x52": {
       "x": 44,
       "y": 28
     },
-    "hex-odd-r/civilization/104x64": {
+    "hex-odd-r/earth/104x64": {
       "x": 56,
       "y": 39
     },
-    "hex-odd-r/civilization/128x80": {
+    "hex-odd-r/earth/128x80": {
       "x": 71,
       "y": 47
     },
-    "hex-odd-r/civilization/56x36": {
+    "hex-odd-r/earth/56x36": {
       "x": 31,
       "y": 24
     },
-    "hex-odd-r/civilization/66x42": {
+    "hex-odd-r/earth/66x42": {
       "x": 35,
       "y": 25
     },
-    "hex-odd-r/civilization/80x52": {
+    "hex-odd-r/earth/80x52": {
       "x": 45,
       "y": 31
     }
   },
   "Inca": {
-    "hex-odd-r/civ5/104x64": {
+    "hex-odd-r/earth-civ5/104x64": {
       "x": 25,
       "y": 45
     },
-    "hex-odd-r/civ5/128x80": {
+    "hex-odd-r/earth-civ5/128x80": {
       "x": 32,
       "y": 56
     },
-    "hex-odd-r/civ5/56x36": {
+    "hex-odd-r/earth-civ5/56x36": {
       "x": 13,
       "y": 25
     },
-    "hex-odd-r/civ5/66x42": {
+    "hex-odd-r/earth-civ5/66x42": {
       "x": 16,
       "y": 28
     },
-    "hex-odd-r/civ5/80x52": {
+    "hex-odd-r/earth-civ5/80x52": {
       "x": 18,
       "y": 34
     },
-    "hex-odd-r/civilization/104x64": {
+    "hex-odd-r/earth/104x64": {
       "x": 17,
       "y": 44
     },
-    "hex-odd-r/civilization/128x80": {
+    "hex-odd-r/earth/128x80": {
       "x": 20,
       "y": 55
     },
-    "hex-odd-r/civilization/56x36": {
+    "hex-odd-r/earth/56x36": {
       "x": 8,
       "y": 25
     },
-    "hex-odd-r/civilization/66x42": {
+    "hex-odd-r/earth/66x42": {
       "x": 10,
       "y": 29
     },
-    "hex-odd-r/civilization/80x52": {
+    "hex-odd-r/earth/80x52": {
       "x": 12,
       "y": 36
     }
   },
   "Indonesian": {
-    "hex-odd-r/civ5/104x64": {
+    "hex-odd-r/earth-civ5/104x64": {
       "x": 81,
       "y": 37
     },
-    "hex-odd-r/civ5/128x80": {
+    "hex-odd-r/earth-civ5/128x80": {
       "x": 100,
       "y": 46
     },
-    "hex-odd-r/civ5/56x36": {
+    "hex-odd-r/earth-civ5/56x36": {
       "x": 43,
       "y": 21
     },
-    "hex-odd-r/civ5/66x42": {
+    "hex-odd-r/earth-civ5/66x42": {
       "x": 50,
       "y": 25
     },
-    "hex-odd-r/civ5/80x52": {
+    "hex-odd-r/earth-civ5/80x52": {
       "x": 62,
       "y": 30
     },
-    "hex-odd-r/civilization/104x64": {
+    "hex-odd-r/earth/104x64": {
       "x": 89,
       "y": 41
     },
-    "hex-odd-r/civilization/128x80": {
+    "hex-odd-r/earth/128x80": {
       "x": 111,
       "y": 52
     },
-    "hex-odd-r/civilization/56x36": {
+    "hex-odd-r/earth/56x36": {
       "x": 48,
       "y": 23
     },
-    "hex-odd-r/civilization/66x42": {
+    "hex-odd-r/earth/66x42": {
       "x": 56,
       "y": 27
     },
-    "hex-odd-r/civilization/80x52": {
+    "hex-odd-r/earth/80x52": {
       "x": 68,
       "y": 33
     }
   },
   "Japanese": {
-    "hex-odd-r/civ5/104x64": {
+    "hex-odd-r/earth-civ5/104x64": {
       "x": 86,
       "y": 21
     },
-    "hex-odd-r/civ5/128x80": {
+    "hex-odd-r/earth-civ5/128x80": {
       "x": 108,
       "y": 27
     },
-    "hex-odd-r/civ5/56x36": {
+    "hex-odd-r/earth-civ5/56x36": {
       "x": 47,
       "y": 12
     },
-    "hex-odd-r/civ5/66x42": {
+    "hex-odd-r/earth-civ5/66x42": {
       "x": 57,
       "y": 16
     },
-    "hex-odd-r/civ5/80x52": {
+    "hex-odd-r/earth-civ5/80x52": {
       "x": 65,
       "y": 17
     },
-    "hex-odd-r/civilization/104x64": {
+    "hex-odd-r/earth/104x64": {
       "x": 94,
       "y": 23
     },
-    "hex-odd-r/civilization/128x80": {
+    "hex-odd-r/earth/128x80": {
       "x": 116,
       "y": 29
     },
-    "hex-odd-r/civilization/56x36": {
+    "hex-odd-r/earth/56x36": {
       "x": 50,
       "y": 13
     },
-    "hex-odd-r/civilization/66x42": {
+    "hex-odd-r/earth/66x42": {
       "x": 59,
       "y": 15
     },
-    "hex-odd-r/civilization/80x52": {
+    "hex-odd-r/earth/80x52": {
       "x": 72,
       "y": 19
     }
   },
   "Khmer": {
-    "hex-odd-r/civ5/104x64": {
+    "hex-odd-r/earth-civ5/104x64": {
       "x": 79,
       "y": 32
     },
-    "hex-odd-r/civ5/128x80": {
+    "hex-odd-r/earth-civ5/128x80": {
       "x": 97,
       "y": 40
     },
-    "hex-odd-r/civ5/56x36": {
+    "hex-odd-r/earth-civ5/56x36": {
       "x": 43,
       "y": 16
     },
-    "hex-odd-r/civ5/66x42": {
+    "hex-odd-r/earth-civ5/66x42": {
       "x": 50,
       "y": 20
     },
-    "hex-odd-r/civ5/80x52": {
+    "hex-odd-r/earth-civ5/80x52": {
       "x": 57,
       "y": 25
     },
-    "hex-odd-r/civilization/104x64": {
+    "hex-odd-r/earth/104x64": {
       "x": 84,
       "y": 35
     },
-    "hex-odd-r/civilization/128x80": {
+    "hex-odd-r/earth/128x80": {
       "x": 104,
       "y": 44
     },
-    "hex-odd-r/civilization/56x36": {
+    "hex-odd-r/earth/56x36": {
       "x": 45,
       "y": 20
     },
-    "hex-odd-r/civilization/66x42": {
+    "hex-odd-r/earth/66x42": {
       "x": 53,
       "y": 23
     },
-    "hex-odd-r/civilization/80x52": {
+    "hex-odd-r/earth/80x52": {
       "x": 65,
       "y": 28
     }
   },
   "Kongo": {
-    "hex-odd-r/civ5/104x64": {
+    "hex-odd-r/earth-civ5/104x64": {
       "x": 52,
       "y": 42
     },
-    "hex-odd-r/civ5/128x80": {
+    "hex-odd-r/earth-civ5/128x80": {
       "x": 64,
       "y": 52
     },
-    "hex-odd-r/civ5/56x36": {
+    "hex-odd-r/earth-civ5/56x36": {
       "x": 27,
       "y": 23
     },
-    "hex-odd-r/civ5/66x42": {
+    "hex-odd-r/earth-civ5/66x42": {
       "x": 32,
       "y": 27
     },
-    "hex-odd-r/civ5/80x52": {
+    "hex-odd-r/earth-civ5/80x52": {
       "x": 40,
       "y": 34
     },
-    "hex-odd-r/civilization/104x64": {
+    "hex-odd-r/earth/104x64": {
       "x": 48,
       "y": 46
     },
-    "hex-odd-r/civilization/128x80": {
+    "hex-odd-r/earth/128x80": {
       "x": 59,
       "y": 58
     },
-    "hex-odd-r/civilization/56x36": {
+    "hex-odd-r/earth/56x36": {
       "x": 26,
       "y": 26
     },
-    "hex-odd-r/civilization/66x42": {
+    "hex-odd-r/earth/66x42": {
       "x": 30,
       "y": 30
     },
-    "hex-odd-r/civilization/80x52": {
+    "hex-odd-r/earth/80x52": {
       "x": 36,
       "y": 37
     }
   },
   "Malian": {
-    "hex-odd-r/civ5/104x64": {
+    "hex-odd-r/earth-civ5/104x64": {
       "x": 44,
       "y": 33
     },
-    "hex-odd-r/civ5/128x80": {
+    "hex-odd-r/earth-civ5/128x80": {
       "x": 55,
       "y": 41
     },
-    "hex-odd-r/civ5/56x36": {
+    "hex-odd-r/earth-civ5/56x36": {
       "x": 24,
       "y": 18
     },
-    "hex-odd-r/civ5/66x42": {
+    "hex-odd-r/earth-civ5/66x42": {
       "x": 28,
       "y": 21
     },
-    "hex-odd-r/civ5/80x52": {
+    "hex-odd-r/earth-civ5/80x52": {
       "x": 35,
       "y": 27
     },
-    "hex-odd-r/civilization/104x64": {
+    "hex-odd-r/earth/104x64": {
       "x": 38,
       "y": 38
     },
-    "hex-odd-r/civilization/128x80": {
+    "hex-odd-r/earth/128x80": {
       "x": 47,
       "y": 48
     },
-    "hex-odd-r/civilization/56x36": {
+    "hex-odd-r/earth/56x36": {
       "x": 20,
       "y": 21
     },
-    "hex-odd-r/civilization/66x42": {
+    "hex-odd-r/earth/66x42": {
       "x": 25,
       "y": 24
     },
-    "hex-odd-r/civilization/80x52": {
+    "hex-odd-r/earth/80x52": {
       "x": 29,
       "y": 30
     }
   },
   "Sioux": {
-    "hex-odd-r/civ5/104x64": {
+    "hex-odd-r/earth-civ5/104x64": {
       "x": 17,
       "y": 19
     },
-    "hex-odd-r/civ5/128x80": {
+    "hex-odd-r/earth-civ5/128x80": {
       "x": 22,
       "y": 24
     },
-    "hex-odd-r/civ5/56x36": {
+    "hex-odd-r/earth-civ5/56x36": {
       "x": 9,
       "y": 10
     },
-    "hex-odd-r/civ5/66x42": {
+    "hex-odd-r/earth-civ5/66x42": {
       "x": 11,
       "y": 12
     },
-    "hex-odd-r/civ5/80x52": {
+    "hex-odd-r/earth-civ5/80x52": {
       "x": 13,
       "y": 15
     },
-    "hex-odd-r/civilization/104x64": {
+    "hex-odd-r/earth/104x64": {
       "x": 10,
       "y": 20
     },
-    "hex-odd-r/civilization/128x80": {
+    "hex-odd-r/earth/128x80": {
       "x": 11,
       "y": 25
     },
-    "hex-odd-r/civilization/56x36": {
+    "hex-odd-r/earth/56x36": {
       "x": 4,
       "y": 11
     },
-    "hex-odd-r/civilization/66x42": {
+    "hex-odd-r/earth/66x42": {
       "x": 5,
       "y": 13
     },
-    "hex-odd-r/civilization/80x52": {
+    "hex-odd-r/earth/80x52": {
       "x": 7,
       "y": 16
     }
   },
   "Viking": {
-    "hex-odd-r/civ5/104x64": {
+    "hex-odd-r/earth-civ5/104x64": {
       "x": 51,
       "y": 9
     },
-    "hex-odd-r/civ5/128x80": {
+    "hex-odd-r/earth-civ5/128x80": {
       "x": 64,
       "y": 12
     },
-    "hex-odd-r/civ5/56x36": {
+    "hex-odd-r/earth-civ5/56x36": {
       "x": 30,
       "y": 4
     },
-    "hex-odd-r/civ5/66x42": {
+    "hex-odd-r/earth-civ5/66x42": {
       "x": 33,
       "y": 6
     },
-    "hex-odd-r/civ5/80x52": {
+    "hex-odd-r/earth-civ5/80x52": {
       "x": 40,
       "y": 8
     },
-    "hex-odd-r/civilization/104x64": {
+    "hex-odd-r/earth/104x64": {
       "x": 49,
       "y": 14
     },
-    "hex-odd-r/civilization/128x80": {
+    "hex-odd-r/earth/128x80": {
       "x": 60,
       "y": 18
     },
-    "hex-odd-r/civilization/56x36": {
+    "hex-odd-r/earth/56x36": {
       "x": 26,
       "y": 7
     },
-    "hex-odd-r/civilization/66x42": {
+    "hex-odd-r/earth/66x42": {
       "x": 31,
       "y": 9
     },
-    "hex-odd-r/civilization/80x52": {
+    "hex-odd-r/earth/80x52": {
       "x": 38,
       "y": 11
     }

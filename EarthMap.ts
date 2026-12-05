@@ -36,18 +36,26 @@ export const sizeKey = (width: number, height: number): string =>
 
 /**
  * The key a start tile is kept under for one of the Earth's maps: its size on the square grid (`'80x50'`), and the
- *  grid, which Earth and its size on another (`'hex-odd-r/civilization/80x52'`, `'hex-odd-r/civ5/80x52'`).
+ *  grid, the Earth (its generator's id, `World#generatorId()`) and the size on another (`'hex-odd-r/earth/80x52'`,
+ *  `'hex-odd-r/earth-civ5/80x52'`). Throws a `TypeError` for another grid's world that isn't on one of the Earths.
  */
 export const earthMapKey = (
   topologyId: string,
   generatorId: string | null,
   width: number,
   height: number
-): string =>
-  topologyId === 'square'
-    ? sizeKey(width, height)
-    : `${topologyId}/${
-        generatorId === civ5EarthGeneratorId ? 'civ5' : 'civilization'
-      }/${sizeKey(width, height)}`;
+): string => {
+  if (topologyId === 'square') {
+    return sizeKey(width, height);
+  }
+
+  if (!isEarthGeneratorId(generatorId)) {
+    throw new TypeError(
+      `earthMapKey: a world made by '${generatorId}' isn't on one of the Earths.`
+    );
+  }
+
+  return `${topologyId}/${generatorId}/${sizeKey(width, height)}`;
+};
 
 export default EarthMap;

@@ -31,6 +31,8 @@ BASE = {'ocean': 'O', 'coast': 'C', 'grass': 'G', 'plains': 'P', 'desert': 'D', 
 RELIEF = {'flat': '.', 'hills': 'h', 'mountains': 'm'}
 COVER = {'none': '.', 'forest': 'f', 'jungle': 'j', 'marsh': 'w'}
 EXTRAS = ['ice', 'oasis', 'floodplains']  # Layers.ts's extras, bit by bit (floodPlains there)
+# Each map's generator id, as the world made from it records it (EarthMap.ts): start tiles are kept under it.
+GENERATOR_IDS = {'civilization': 'earth', 'civ5': 'earth-civ5'}
 CIV1 = {name for name, package, *_ in CAPITALS if package == 'civ1'}
 
 
@@ -57,7 +59,7 @@ def typescript(name, variant, w, h, layers, starts, about):
     lines = ["import {"] + [f"  {c}," for c in civs] + ["} from '@civ-clone/civ1-civilization/Civilizations';",
              "import HexEarthMap from '../../HexEarthMap';", "",
              *[f"// {line}" for line in about], f"export const {name}: HexEarthMap = {{",
-             f"  key: '{variant}',", "  map: {", f"    width: {w},", f"    height: {h},", "    topologyId: 'hex-odd-r',"]
+             f"  generatorId: '{GENERATOR_IDS[variant]}',", "  map: {", f"    width: {w},", f"    height: {h},", "    topologyId: 'hex-odd-r',"]
     for layer, value in layers.items():
         lines.append(f"    {layer}: `{value}`,")
     lines += ["  },", "  startTiles: ["]
@@ -104,7 +106,7 @@ def main(sizes):
             open(path, 'w').write(typescript(name, variant, W, H, layers_ts(tiles), placed, about))
             for n, p in placed.items():
                 if n not in CIV1:
-                    world.setdefault(n, {})[f'hex-odd-r/{variant}/{W}x{H}'] = {'x': p[0], 'y': p[1]}
+                    world.setdefault(n, {})[f'hex-odd-r/{GENERATOR_IDS[variant]}/{W}x{H}'] = {'x': p[0], 'y': p[1]}
             print(f'{size} {W}x{H} {variant}: {stats(letters)} | starts at least {gap} apart')
             out.append(hex_pixels(letters, 1200 / W, marks=set(placed.values())))
         panels += out

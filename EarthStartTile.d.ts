@@ -17,9 +17,11 @@ export declare class EarthStartTile extends CivilizationStartTile {
   );
   startTiles(): StartTilesBySize;
   /**
-   * The start `Tile` on `world`'s map. On the square grid, a size without one of its own falls back to the original
-   *  80 x 50 map's; on another grid, where that would be anywhere, it throws a `TypeError`.
+   * The start `Tile` on `world`'s map, or `null` when there isn't one. On the square grid, a size without one of its
+   *  own falls back to the original 80 x 50 map's; on another grid, where that would be anywhere, there's none.
    */
+  startTileForMapOrNull(world: World): Tile | null;
+  /** The start `Tile` on `world`'s map (`startTileForMapOrNull`), throwing a `TypeError` when there isn't one. */
   startTileForMap(world: World): Tile;
 }
 export default EarthStartTile;

@@ -1,7 +1,7 @@
 import Arctic from '@civ-clone/base-terrain-arctic/Arctic';
 import Desert from '@civ-clone/base-terrain-desert/Desert';
 import EarthMap, { civ5EarthGeneratorId, earthGeneratorId } from './EarthMap';
-import HexEarthMap, { HexEarthVariant } from './HexEarthMap';
+import HexEarthMap from './HexEarthMap';
 import {
   TerrainConverterRegistry,
   instance as terrainConverterRegistryInstance,
@@ -68,9 +68,12 @@ export class Earth extends Generator {
   private _map: EarthMap | HexEarthMap;
   private _terrainConverterRegistry: TerrainConverterRegistry;
 
-  /** Which hexagonal Earth this generator lays out. */
-  static hexEarthVariant(): HexEarthVariant {
-    return 'civilization';
+  /**
+   * What a world made by this generator records (`World#generatorId()`), and which of the Earths it lays out:
+   *  `id()` says the same.
+   */
+  static generatorId(): string {
+    return earthGeneratorId;
   }
 
   constructor(
@@ -81,12 +84,23 @@ export class Earth extends Generator {
   ) {
     const topologyId: string =
         options.topology?.id() ?? options.topologyId ?? 'square',
-      variant = (new.target as typeof Earth).hexEarthVariant(),
-      map = Earth.mapFor(topologyId, variant, width, height),
+      generatorId = (new.target as typeof Earth).generatorId(),
+      map = Earth.mapFor(topologyId, generatorId, width, height),
       [mapWidth, mapHeight] =
         'terrain' in map
           ? [map.width, map.height]
           : [map.map.width, map.map.height];
+
+    // A topology given is used as it is, so it must be the size of the map laid out, which may not be the size asked
+    //  for.
+    if (
+      options.topology !== undefined &&
+      (width !== mapWidth || height !== mapHeight)
+    ) {
+      throw new TypeError(
+        `Earth: the topology given is for ${width} x ${height}, but the Earth there is ${mapWidth} x ${mapHeight}.`
+      );
+    }
 
     super(mapHeight, mapWidth, options);
 
@@ -96,27 +110,27 @@ export class Earth extends Generator {
 
   private static mapFor(
     topologyId: string,
-    variant: HexEarthVariant,
+    generatorId: string,
     width: number,
     height: number
   ): EarthMap | HexEarthMap {
     if (topologyId === 'hex-odd-r') {
-      return getHexEarthMap(variant, width, height);
+      return getHexEarthMap(generatorId, width, height);
     }
 
-    if (topologyId === 'square' && variant === 'civilization') {
+    if (topologyId === 'square' && generatorId === earthGeneratorId) {
       return getEarthMap(width, height);
     }
 
     throw new TypeError(
       `Earth: there's no ${
-        variant === 'civ5' ? "Civilization V's " : ''
+        generatorId === civ5EarthGeneratorId ? "Civilization V's " : ''
       }Earth on the '${topologyId}' grid.`
     );
   }
 
   id(): string {
-    return earthGeneratorId;
+    return (this.constructor as typeof Earth).generatorId();
   }
 
   async generate(): Promise<Terrain[]> {
@@ -144,11 +158,7 @@ export class Earth extends Generator {
 
 /** Civilization V's Earth, on the hexagonal grid only, in its own sizes (`hexEarthMaps`). */
 export class Civ5Earth extends Earth {
-  static hexEarthVariant(): HexEarthVariant {
-    return 'civ5';
-  }
-
-  id(): string {
+  static generatorId(): string {
     return civ5EarthGeneratorId;
   }
 }

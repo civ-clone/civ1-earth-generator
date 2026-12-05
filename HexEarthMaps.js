@@ -27,10 +27,13 @@ exports.hexEarthMaps = [
     Civ5Earth104x64_1.default,
     Civ5Earth128x80_1.default,
 ];
-/** The hexagonal `variant` Earth for the requested size, or its Standard 80 x 52 when there isn't one. */
-const getHexEarthMap = (variant, width, height) => {
+/** The hexagonal Earth `generatorId` lays out (`Earth#id()`), for the requested size, or its Standard 80 x 52 when there isn't one. */
+const getHexEarthMap = (generatorId, width, height) => {
     var _a;
-    const maps = exports.hexEarthMaps.filter((map) => map.key === variant);
+    const maps = exports.hexEarthMaps.filter((map) => map.generatorId === generatorId);
+    if (maps.length === 0) {
+        throw new TypeError(`getHexEarthMap: there's no hexagonal Earth for '${generatorId}'.`);
+    }
     return ((_a = maps.find((map) => map.map.width === width && map.map.height === height)) !== null && _a !== void 0 ? _a : maps.find((map) => map.map.width === 80 && map.map.height === 52));
 };
 exports.getHexEarthMap = getHexEarthMap;

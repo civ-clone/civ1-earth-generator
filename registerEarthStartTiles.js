@@ -12,8 +12,8 @@ maps = [
         key: (0, EarthMap_1.sizeKey)(width, height),
         startTiles,
     })),
-    ...HexEarthMaps_1.hexEarthMaps.map(({ key, map: { topologyId, width, height }, startTiles }) => ({
-        key: (0, EarthMap_1.earthMapKey)(topologyId, key === 'civ5' ? EarthMap_1.civ5EarthGeneratorId : EarthMap_1.earthGeneratorId, width, height),
+    ...HexEarthMaps_1.hexEarthMaps.map(({ generatorId, map: { topologyId, width, height }, startTiles }) => ({
+        key: (0, EarthMap_1.earthMapKey)(topologyId, generatorId, width, height),
         startTiles,
     })),
 ];

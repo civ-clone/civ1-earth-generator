@@ -28,30 +28,44 @@ export class EarthStartTile extends CivilizationStartTile {
   }
 
   /**
-   * The start `Tile` on `world`'s map. On the square grid, a size without one of its own falls back to the original
-   *  80 x 50 map's; on another grid, where that would be anywhere, it throws a `TypeError`.
+   * The start `Tile` on `world`'s map, or `null` when there isn't one. On the square grid, a size without one of its
+   *  own falls back to the original 80 x 50 map's; on another grid, where that would be anywhere, there's none.
    */
-  startTileForMap(world: World): Tile {
+  startTileForMapOrNull(world: World): Tile | null {
     const topologyId = world.topologyId(),
-      key = earthMapKey(
-        topologyId,
-        world.generatorId(),
-        world.width(),
-        world.height()
-      ),
       coordinates =
-        this._startTiles[key] ??
-        (topologyId === 'square' ? this.startTile() : undefined);
+        this._startTiles[
+          earthMapKey(
+            topologyId,
+            world.generatorId(),
+            world.width(),
+            world.height()
+          )
+        ] ?? (topologyId === 'square' ? this.startTile() : undefined);
 
-    if (coordinates === undefined) {
+    return coordinates === undefined
+      ? null
+      : world.get(coordinates.x, coordinates.y);
+  }
+
+  /** The start `Tile` on `world`'s map (`startTileForMapOrNull`), throwing a `TypeError` when there isn't one. */
+  startTileForMap(world: World): Tile {
+    const tile = this.startTileForMapOrNull(world);
+
+    if (tile === null) {
       throw new TypeError(
         `${
           this.civilizationType().name
-        } has no start tile on the Earth's '${key}' map.`
+        } has no start tile on the Earth's '${earthMapKey(
+          world.topologyId(),
+          world.generatorId(),
+          world.width(),
+          world.height()
+        )}' map.`
       );
     }
 
-    return world.get(coordinates.x, coordinates.y);
+    return tile;
   }
 }
 

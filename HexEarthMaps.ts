@@ -1,4 +1,4 @@
-import HexEarthMap, { HexEarthVariant } from './HexEarthMap';
+import HexEarthMap from './HexEarthMap';
 import civ5Earth104x64 from './Maps/Hex/Civ5Earth104x64';
 import civ5Earth128x80 from './Maps/Hex/Civ5Earth128x80';
 import civ5Earth56x36 from './Maps/Hex/Civ5Earth56x36';
@@ -27,13 +27,19 @@ export const hexEarthMaps: HexEarthMap[] = [
   civ5Earth128x80,
 ];
 
-/** The hexagonal `variant` Earth for the requested size, or its Standard 80 x 52 when there isn't one. */
+/** The hexagonal Earth `generatorId` lays out (`Earth#id()`), for the requested size, or its Standard 80 x 52 when there isn't one. */
 export const getHexEarthMap = (
-  variant: HexEarthVariant,
+  generatorId: string,
   width: number,
   height: number
 ): HexEarthMap => {
-  const maps = hexEarthMaps.filter((map) => map.key === variant);
+  const maps = hexEarthMaps.filter((map) => map.generatorId === generatorId);
+
+  if (maps.length === 0) {
+    throw new TypeError(
+      `getHexEarthMap: there's no hexagonal Earth for '${generatorId}'.`
+    );
+  }
 
   return (
     maps.find((map) => map.map.width === width && map.map.height === height) ??

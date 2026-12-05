@@ -60,8 +60,9 @@ Civilization's, and `layers.py`'s `to_civ1` is the same in Python, which the sta
 
 `hexstarts.py` places all 26 civilizations' starts on each map, as `starts.py` does on the square ones, from their real
 capitals (on Civilization V's Earth through its Mercator projection, `civ5.civ5_xy`): at least 5 hexes apart, or 4 on
-Civilization V's Tiny Earth, which is too small for more. Civilization's 14 are written to `Maps/Hex/*.ts`, and the 12
-of civ1-world-civilizations to `world-civilizations-hex.json`, keyed `hex-odd-r/<earth>/<width>x<height>`.
+Civilization V's Tiny Earth, which is too small for more. The Chukchi may start on Tundra or Forest, as Chukotka has no
+Grassland, Plains or River near it on Civilization V's larger maps. Civilization's 14 are written to `Maps/Hex/*.ts`, and the 12
+of civ1-world-civilizations to `world-civilizations-hex.json`, keyed `hex-odd-r/<generator id>/<width>x<height>` (`earth` or `earth-civ5`).
 
 ```sh
 cd tools/earth-maps

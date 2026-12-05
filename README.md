@@ -10,6 +10,7 @@ An Earth map `Generator` using `MAP.PIC` data from the original Civilization.
   turns into its terrain: `Civ1TerrainConverter`, Civilization's, when none is registered.
 
 A world records which Earth it's on (`World#generatorId()`: `earthGeneratorId`, `civ5EarthGeneratorId`,
-`isEarthGeneratorId`), and `EarthStartTileRegistry` has each civilization's start tile on every map.
+`isEarthGeneratorId`), and `EarthStartTileRegistry` has Civilization's 14 civilizations' start tiles on every map (civ1-world-civilizations
+registers its own 12, from `tools/earth-maps/world-civilizations-hex.json` on the hexagonal grid).
 
 `tools/earth-maps` has how the maps are made.

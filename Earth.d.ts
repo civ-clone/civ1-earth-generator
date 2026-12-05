@@ -1,5 +1,4 @@
 import { civ5EarthGeneratorId, earthGeneratorId } from './EarthMap';
-import { HexEarthVariant } from './HexEarthMap';
 import { TerrainConverterRegistry } from '@civ-clone/core-terrain-layers/TerrainConverterRegistry';
 import Generator from '@civ-clone/core-world-generator/Generator';
 import Terrain from '@civ-clone/core-terrain/Terrain';
@@ -16,8 +15,11 @@ import Terrain from '@civ-clone/core-terrain/Terrain';
 export declare class Earth extends Generator {
   private _map;
   private _terrainConverterRegistry;
-  /** Which hexagonal Earth this generator lays out. */
-  static hexEarthVariant(): HexEarthVariant;
+  /**
+   * What a world made by this generator records (`World#generatorId()`), and which of the Earths it lays out:
+   *  `id()` says the same.
+   */
+  static generatorId(): string;
   constructor(
     height?: number,
     width?: number,
@@ -32,8 +34,7 @@ export declare class Earth extends Generator {
 }
 /** Civilization V's Earth, on the hexagonal grid only, in its own sizes (`hexEarthMaps`). */
 export declare class Civ5Earth extends Earth {
-  static hexEarthVariant(): HexEarthVariant;
-  id(): string;
+  static generatorId(): string;
 }
 export { civ5EarthGeneratorId, earthGeneratorId };
 export default Earth;
