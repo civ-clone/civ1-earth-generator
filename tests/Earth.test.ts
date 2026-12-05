@@ -14,6 +14,8 @@ const rows = (map: EarthMap): string[] => map.terrain.split('\n').slice(0, -1),
     ({
       width: () => width,
       height: () => height,
+      topologyId: () => 'square',
+      generatorId: () => 'earth',
       get: (x: number, y: number) => ({ x, y }),
     } as unknown as World),
   // The land reachable from (x, y), moving as units do: diagonals count, and the map wraps east to west.

@@ -1,16 +1,30 @@
 import EarthStartTile, { StartTilesBySize } from './EarthStartTile';
+import { earthMapKey, sizeKey } from './EarthMap';
 import { earthMaps } from './EarthMaps';
+import { hexEarthMaps } from './HexEarthMaps';
 import { instance as earthStartTileRegistryInstance } from './EarthStartTileRegistry';
-import { sizeKey } from './EarthMap';
 
-const [original] = earthMaps;
+const [original] = earthMaps,
+  // Every map's start tiles, under the key `EarthStartTile#startTileForMap` looks for.
+  maps = [
+    ...earthMaps.map(({ width, height, startTiles }) => ({
+      key: sizeKey(width, height),
+      startTiles,
+    })),
+    ...hexEarthMaps.map(
+      ({ generatorId, map: { topologyId, width, height }, startTiles }) => ({
+        key: earthMapKey(topologyId, generatorId, width, height),
+        startTiles,
+      })
+    ),
+  ];
 
 earthStartTileRegistryInstance.register(
   ...original.startTiles.map(
     ([CivilizationType]) =>
       new EarthStartTile(
         CivilizationType,
-        earthMaps.reduce((startTiles: StartTilesBySize, map) => {
+        maps.reduce((startTiles: StartTilesBySize, map) => {
           const [, coordinates] =
             map.startTiles.find(
               ([MapCivilizationType]) =>
@@ -18,7 +32,7 @@ earthStartTileRegistryInstance.register(
             ) ?? [];
 
           if (coordinates) {
-            startTiles[sizeKey(map.width, map.height)] = coordinates;
+            startTiles[map.key] = coordinates;
           }
 
           return startTiles;

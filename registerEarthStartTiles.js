@@ -1,15 +1,27 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const EarthStartTile_1 = require("./EarthStartTile");
-const EarthMaps_1 = require("./EarthMaps");
-const EarthStartTileRegistry_1 = require("./EarthStartTileRegistry");
 const EarthMap_1 = require("./EarthMap");
-const [original] = EarthMaps_1.earthMaps;
-EarthStartTileRegistry_1.instance.register(...original.startTiles.map(([CivilizationType]) => new EarthStartTile_1.default(CivilizationType, EarthMaps_1.earthMaps.reduce((startTiles, map) => {
+const EarthMaps_1 = require("./EarthMaps");
+const HexEarthMaps_1 = require("./HexEarthMaps");
+const EarthStartTileRegistry_1 = require("./EarthStartTileRegistry");
+const [original] = EarthMaps_1.earthMaps, 
+// Every map's start tiles, under the key `EarthStartTile#startTileForMap` looks for.
+maps = [
+    ...EarthMaps_1.earthMaps.map(({ width, height, startTiles }) => ({
+        key: (0, EarthMap_1.sizeKey)(width, height),
+        startTiles,
+    })),
+    ...HexEarthMaps_1.hexEarthMaps.map(({ generatorId, map: { topologyId, width, height }, startTiles }) => ({
+        key: (0, EarthMap_1.earthMapKey)(topologyId, generatorId, width, height),
+        startTiles,
+    })),
+];
+EarthStartTileRegistry_1.instance.register(...original.startTiles.map(([CivilizationType]) => new EarthStartTile_1.default(CivilizationType, maps.reduce((startTiles, map) => {
     var _a;
     const [, coordinates] = (_a = map.startTiles.find(([MapCivilizationType]) => MapCivilizationType === CivilizationType)) !== null && _a !== void 0 ? _a : [];
     if (coordinates) {
-        startTiles[(0, EarthMap_1.sizeKey)(map.width, map.height)] = coordinates;
+        startTiles[map.key] = coordinates;
     }
     return startTiles;
 }, {}))));
