@@ -56,14 +56,18 @@ class Earth extends Generator_1.default {
     }
     constructor(height = 50, width = 80, options = {}, terrainConverterRegistry = TerrainConverterRegistry_1.instance) {
         var _a, _b, _c;
-        const topologyId = (_c = (_b = (_a = options.topology) === null || _a === void 0 ? void 0 : _a.id()) !== null && _b !== void 0 ? _b : options.topologyId) !== null && _c !== void 0 ? _c : 'square', generatorId = new.target.generatorId(), map = Earth.mapFor(topologyId, generatorId, width, height), [mapWidth, mapHeight] = 'terrain' in map
+        const topologyId = 
+        // A topology from an older core-world may not say its id.
+        (_c = (_b = (typeof ((_a = options.topology) === null || _a === void 0 ? void 0 : _a.id) === 'function'
+            ? options.topology.id()
+            : undefined)) !== null && _b !== void 0 ? _b : options.topologyId) !== null && _c !== void 0 ? _c : 'square', generatorId = new.target.generatorId(), map = Earth.mapFor(topologyId, generatorId, width, height), [mapWidth, mapHeight] = 'terrain' in map
             ? [map.width, map.height]
             : [map.map.width, map.map.height];
-        // A topology given is used as it is, so it must be the size of the map laid out, which may not be the size asked
-        //  for.
+        // A topology given is used as it is, and can't say its size, so the size asked for must be one the Earth has: one
+        //  it falls back from would leave the topology the wrong size for the map.
         if (options.topology !== undefined &&
             (width !== mapWidth || height !== mapHeight)) {
-            throw new TypeError(`Earth: the topology given is for ${width} x ${height}, but the Earth there is ${mapWidth} x ${mapHeight}.`);
+            throw new TypeError(`Earth: a topology is given for ${width} x ${height}, but the Earth there is ${mapWidth} x ${mapHeight}.`);
         }
         super(mapHeight, mapWidth, options);
         this._map = map;
@@ -76,7 +80,7 @@ class Earth extends Generator_1.default {
         if (topologyId === 'square' && generatorId === EarthMap_1.earthGeneratorId) {
             return (0, EarthMaps_1.getEarthMap)(width, height);
         }
-        throw new TypeError(`Earth: there's no ${generatorId === EarthMap_1.civ5EarthGeneratorId ? "Civilization V's " : ''}Earth on the '${topologyId}' grid.`);
+        throw new TypeError(`Earth: there's no ${generatorId === EarthMap_1.civ5EarthGeneratorId ? "Civilization V's " : ''}Earth ('${generatorId}') on the '${topologyId}' grid.`);
     }
     id() {
         return this.constructor.generatorId();

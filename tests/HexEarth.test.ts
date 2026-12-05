@@ -4,6 +4,7 @@ import Earth, {
   earthGeneratorId,
 } from '../Earth';
 import { getHexEarthMap, hexEarthMaps } from '../HexEarthMaps';
+import civ5Earth80x52 from '../Maps/Hex/Civ5Earth80x52';
 import { earthMapKey, isEarthGeneratorId } from '../EarthMap';
 import { Coordinates } from '../CivilizationStartTile';
 import Forest from '@civ-clone/base-terrain-forest/Forest';
@@ -87,11 +88,11 @@ describe('Earth on the hexagonal grid', (): void => {
   it("refuses a grid there's no Earth on", (): void => {
     expect(() => new Earth(50, 80, { topologyId: 'staggered-iso' })).throw(
       TypeError,
-      "there's no Earth on the 'staggered-iso' grid"
+      "there's no Earth ('earth') on the 'staggered-iso' grid"
     );
     expect(() => new Civ5Earth(50, 80)).throw(
       TypeError,
-      "there's no Civilization V's Earth on the 'square' grid"
+      "there's no Civilization V's Earth ('earth-civ5') on the 'square' grid"
     );
   });
 
@@ -160,16 +161,16 @@ describe('Earth on the hexagonal grid', (): void => {
         expect(await generator.generate()).lengthOf(width * height);
       });
 
-      it(`starts all 26 civilizations on Grassland, Plains or River, at least ${gap} hexes apart`, (): void => {
+      it(`starts all 26 civilizations on Grassland, Plains or River (the Chukchi may start on Tundra or Forest on Civilization V's larger maps), at least ${gap} hexes apart`, (): void => {
         const terrain = terrainOf(map),
           topology = new HexOddRTopology(width, height);
 
         expect(starts).lengthOf(26);
 
         starts.forEach(([civilization, { x, y }], i) => {
-          // Chukotka has no Grassland, Plains or River near it on Civilization V's larger maps.
+          // Chukotka has no Grassland, Plains or River near it on Civilization V's Standard map and larger.
           const allowed =
-            civilization === 'Chukchi'
+            civilization === 'Chukchi' && civ5 && width >= 80
               ? [Grassland, Plains, River, Tundra, Forest]
               : [Grassland, Plains, River];
 
@@ -223,8 +224,42 @@ describe('Earth on the hexagonal grid', (): void => {
     expect((startTile as EarthStartTile).startTileForMapOrNull(world)).null;
     expect(() => startTile.startTileForMap(world)).throw(
       TypeError,
-      "on the Earth's 'hex-odd-r/earth/10x10' map"
+      "has no start tile on the 10 x 10 'hex-odd-r' map made by 'earth'"
     );
+  });
+
+  it("has no start tile on another grid's world that isn't on one of the Earths", (): void => {
+    const [startTile] = earthStartTileRegistryInstance.entries(),
+      world = {
+        ...worldOf(civ5Earth80x52),
+        generatorId: () => null,
+      } as unknown as World;
+
+    expect((startTile as EarthStartTile).startTileForMapOrNull(world)).null;
+    expect(() => startTile.startTileForMap(world)).throw(
+      TypeError,
+      "map made by 'null'"
+    );
+  });
+
+  it("starts each civilization on its own hex of a real World on Civilization V's Earth", async (): Promise<void> => {
+    const world = await new World(
+      new Civ5Earth(52, 80, { topologyId: 'hex-odd-r' })
+    ).build();
+
+    expect(world.generatorId()).equal('earth-civ5');
+    expect(world.topologyId()).equal('hex-odd-r');
+
+    civ5Earth80x52.startTiles.forEach(([CivilizationType, { x, y }]) => {
+      const tile =
+        earthStartTileRegistryInstance.getStartTileByCivilizationAndWorld(
+          CivilizationType,
+          world
+        );
+
+      expect([tile.x(), tile.y()]).eql([x, y]);
+      expect(tile.terrain()).instanceOf(Terrain);
+    });
   });
 
   it('keys a start tile by grid, Earth and size off the square grid', (): void => {
@@ -246,7 +281,7 @@ describe('Earth on the hexagonal grid', (): void => {
         })
     ).throw(
       TypeError,
-      'the topology given is for 160 x 100, but the Earth there is 80 x 52'
+      'a topology is given for 160 x 100, but the Earth there is 80 x 52'
     );
     expect(
       new Earth(52, 80, { topology: new HexOddRTopology(80, 52) }).width()

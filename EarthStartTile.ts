@@ -3,11 +3,11 @@ import Civilization from '@civ-clone/core-civilization/Civilization';
 import Earth from './Earth';
 import Tile from '@civ-clone/core-world/Tile';
 import World from '@civ-clone/core-world/World';
-import { earthMapKey, sizeKey } from './EarthMap';
+import { earthMapKey, isEarthGeneratorId, sizeKey } from './EarthMap';
 
 /**
  * Start `Tile`s keyed by map, as `earthMapKey` gives it: by size on the square grid (`'80x50'`), and by grid, Earth and
- *  size on another (`'hex-odd-r/civ5/80x52'`).
+ *  size on another (`'hex-odd-r/earth-civ5/80x52'`).
  */
 export type StartTilesBySize = { [size: string]: Coordinates };
 
@@ -29,19 +29,21 @@ export class EarthStartTile extends CivilizationStartTile {
 
   /**
    * The start `Tile` on `world`'s map, or `null` when there isn't one. On the square grid, a size without one of its
-   *  own falls back to the original 80 x 50 map's; on another grid, where that would be anywhere, there's none.
+   *  own falls back to the original 80 x 50 map's; on another grid, where that would be anywhere, there's none, nor
+   *  on a world that isn't on one of the Earths.
    */
   startTileForMapOrNull(world: World): Tile | null {
     const topologyId = world.topologyId(),
-      coordinates =
-        this._startTiles[
-          earthMapKey(
-            topologyId,
-            world.generatorId(),
-            world.width(),
-            world.height()
-          )
-        ] ?? (topologyId === 'square' ? this.startTile() : undefined);
+      generatorId = world.generatorId();
+
+    if (topologyId !== 'square' && !isEarthGeneratorId(generatorId)) {
+      return null;
+    }
+
+    const coordinates =
+      this._startTiles[
+        earthMapKey(topologyId, generatorId, world.width(), world.height())
+      ] ?? (topologyId === 'square' ? this.startTile() : undefined);
 
     return coordinates === undefined
       ? null
@@ -56,12 +58,7 @@ export class EarthStartTile extends CivilizationStartTile {
       throw new TypeError(
         `${
           this.civilizationType().name
-        } has no start tile on the Earth's '${earthMapKey(
-          world.topologyId(),
-          world.generatorId(),
-          world.width(),
-          world.height()
-        )}' map.`
+        } has no start tile on the ${world.width()} x ${world.height()} '${world.topologyId()}' map made by '${world.generatorId()}'.`
       );
     }
 

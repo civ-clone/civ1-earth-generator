@@ -83,7 +83,12 @@ export class Earth extends Generator {
     terrainConverterRegistry: TerrainConverterRegistry = terrainConverterRegistryInstance
   ) {
     const topologyId: string =
-        options.topology?.id() ?? options.topologyId ?? 'square',
+        // A topology from an older core-world may not say its id.
+        (typeof options.topology?.id === 'function'
+          ? options.topology.id()
+          : undefined) ??
+        options.topologyId ??
+        'square',
       generatorId = (new.target as typeof Earth).generatorId(),
       map = Earth.mapFor(topologyId, generatorId, width, height),
       [mapWidth, mapHeight] =
@@ -91,14 +96,14 @@ export class Earth extends Generator {
           ? [map.width, map.height]
           : [map.map.width, map.map.height];
 
-    // A topology given is used as it is, so it must be the size of the map laid out, which may not be the size asked
-    //  for.
+    // A topology given is used as it is, and can't say its size, so the size asked for must be one the Earth has: one
+    //  it falls back from would leave the topology the wrong size for the map.
     if (
       options.topology !== undefined &&
       (width !== mapWidth || height !== mapHeight)
     ) {
       throw new TypeError(
-        `Earth: the topology given is for ${width} x ${height}, but the Earth there is ${mapWidth} x ${mapHeight}.`
+        `Earth: a topology is given for ${width} x ${height}, but the Earth there is ${mapWidth} x ${mapHeight}.`
       );
     }
 
@@ -125,7 +130,7 @@ export class Earth extends Generator {
     throw new TypeError(
       `Earth: there's no ${
         generatorId === civ5EarthGeneratorId ? "Civilization V's " : ''
-      }Earth on the '${topologyId}' grid.`
+      }Earth ('${generatorId}') on the '${topologyId}' grid.`
     );
   }
 
