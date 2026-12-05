@@ -273,6 +273,19 @@ describe('Earth on the hexagonal grid', (): void => {
     );
   });
 
+  it("takes the grid from 'topologyId' for a topology that doesn't say its id", (): void => {
+    // As an older core-world's topology: everything but `id()`.
+    const topology = { neighbour: () => null };
+
+    expect(
+      new Earth(52, 80, { topology, topologyId: 'hex-odd-r' }).width()
+    ).equal(80);
+    expect(() => new Earth(52, 80, { topology })).throw(
+      TypeError,
+      "the 'topologyId' option must"
+    );
+  });
+
   it('refuses a topology of another size than the Earth it lays out', (): void => {
     expect(
       () =>

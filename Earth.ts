@@ -82,8 +82,18 @@ export class Earth extends Generator {
     options: { [key: string]: any } = {},
     terrainConverterRegistry: TerrainConverterRegistry = terrainConverterRegistryInstance
   ) {
+    // A topology from an older core-world may not say its id, so `topologyId` must say it.
+    if (
+      options.topology !== undefined &&
+      typeof options.topology.id !== 'function' &&
+      options.topologyId === undefined
+    ) {
+      throw new TypeError(
+        "Earth: the topology given doesn't say its id, so the 'topologyId' option must."
+      );
+    }
+
     const topologyId: string =
-        // A topology from an older core-world may not say its id.
         (typeof options.topology?.id === 'function'
           ? options.topology.id()
           : undefined) ??

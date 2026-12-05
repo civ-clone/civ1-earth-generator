@@ -56,9 +56,13 @@ class Earth extends Generator_1.default {
     }
     constructor(height = 50, width = 80, options = {}, terrainConverterRegistry = TerrainConverterRegistry_1.instance) {
         var _a, _b, _c;
-        const topologyId = 
-        // A topology from an older core-world may not say its id.
-        (_c = (_b = (typeof ((_a = options.topology) === null || _a === void 0 ? void 0 : _a.id) === 'function'
+        // A topology from an older core-world may not say its id, so `topologyId` must say it.
+        if (options.topology !== undefined &&
+            typeof options.topology.id !== 'function' &&
+            options.topologyId === undefined) {
+            throw new TypeError("Earth: the topology given doesn't say its id, so the 'topologyId' option must.");
+        }
+        const topologyId = (_c = (_b = (typeof ((_a = options.topology) === null || _a === void 0 ? void 0 : _a.id) === 'function'
             ? options.topology.id()
             : undefined)) !== null && _b !== void 0 ? _b : options.topologyId) !== null && _c !== void 0 ? _c : 'square', generatorId = new.target.generatorId(), map = Earth.mapFor(topologyId, generatorId, width, height), [mapWidth, mapHeight] = 'terrain' in map
             ? [map.width, map.height]

@@ -14,8 +14,8 @@ class EarthStartTile extends CivilizationStartTile_1.default {
     }
     /**
      * The start `Tile` on `world`'s map, or `null` when there isn't one. On the square grid, a size without one of its
-     *  own falls back to the original 80 x 50 map's; on another grid, where that would be anywhere, there's none, nor
-     *  on a world that isn't on one of the Earths.
+     *  own falls back to the original 80 x 50 map's. On another grid, where that would be anywhere, there's none, and
+     *  none on a world there that isn't on one of the Earths.
      */
     startTileForMapOrNull(world) {
         var _a;
