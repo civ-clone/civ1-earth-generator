@@ -1,8 +1,15 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Earth = exports.earthGeneratorId = void 0;
+exports.earthGeneratorId = exports.civ5EarthGeneratorId = exports.Civ5Earth = exports.Earth = void 0;
 const Arctic_1 = require("@civ-clone/base-terrain-arctic/Arctic");
 const Desert_1 = require("@civ-clone/base-terrain-desert/Desert");
+const EarthMap_1 = require("./EarthMap");
+Object.defineProperty(exports, "civ5EarthGeneratorId", { enumerable: true, get: function () { return EarthMap_1.civ5EarthGeneratorId; } });
+Object.defineProperty(exports, "earthGeneratorId", { enumerable: true, get: function () { return EarthMap_1.earthGeneratorId; } });
+const TerrainConverterRegistry_1 = require("@civ-clone/core-terrain-layers/TerrainConverterRegistry");
+const Civ1TerrainConverter_1 = require("./Civ1TerrainConverter");
+const LayeredMap_1 = require("@civ-clone/core-terrain-layers/LayeredMap");
+const HexEarthMaps_1 = require("./HexEarthMaps");
 const Forest_1 = require("@civ-clone/base-terrain-forest/Forest");
 const Generator_1 = require("@civ-clone/core-world-generator/Generator");
 const EarthMaps_1 = require("./EarthMaps");
@@ -30,27 +37,62 @@ const terrainLookup = {
     T: Tundra_1.default,
 };
 /**
- * What `Earth#id()` says, and so what a world made from it records (`World#generatorId()`): how a rule tells a game on
- *  the Earth, before or after a load.
- */
-exports.earthGeneratorId = 'earth';
-/**
- * The Earth, in each size `earthMaps` has. A size without a map of its own gets the original 80 x 50 map, so
- * `width()` and `height()` report the size actually generated.
+ * The Earth, in each size `earthMaps` has on the square grid, and in Civilization V's sizes on the hexagonal grid
+ *  (`hexEarthMaps`): the grid is the `topology` or `topologyId` option, as for any `Generator`. A size without a map of
+ *  its own gets the original 80 x 50 map on the square grid and the Standard 80 x 52 on the hexagonal grid, so
+ *  `width()` and `height()` report the size actually generated.
+ *
+ * The hexagonal maps are in layers that belong to no rule set (`@civ-clone/core-terrain-layers`): the active
+ *  `TerrainConverter` (`TerrainConverterRegistry`) turns them into terrain, or Civilization's (`Civ1TerrainConverter`)
+ *  when none is registered. A `Generator` only makes terrain, so any features a converter gives are left out.
  */
 class Earth extends Generator_1.default {
-    constructor(height = 50, width = 80, options = {}) {
-        const map = (0, EarthMaps_1.getEarthMap)(width, height);
-        super(map.height, map.width, options);
+    /** Which hexagonal Earth this generator lays out. */
+    static hexEarthVariant() {
+        return 'civilization';
+    }
+    constructor(height = 50, width = 80, options = {}, terrainConverterRegistry = TerrainConverterRegistry_1.instance) {
+        var _a, _b, _c;
+        const topologyId = (_c = (_b = (_a = options.topology) === null || _a === void 0 ? void 0 : _a.id()) !== null && _b !== void 0 ? _b : options.topologyId) !== null && _c !== void 0 ? _c : 'square', variant = new.target.hexEarthVariant(), map = Earth.mapFor(topologyId, variant, width, height), [mapWidth, mapHeight] = 'terrain' in map
+            ? [map.width, map.height]
+            : [map.map.width, map.map.height];
+        super(mapHeight, mapWidth, options);
         this._map = map;
+        this._terrainConverterRegistry = terrainConverterRegistry;
+    }
+    static mapFor(topologyId, variant, width, height) {
+        if (topologyId === 'hex-odd-r') {
+            return (0, HexEarthMaps_1.getHexEarthMap)(variant, width, height);
+        }
+        if (topologyId === 'square' && variant === 'civilization') {
+            return (0, EarthMaps_1.getEarthMap)(width, height);
+        }
+        throw new TypeError(`Earth: there's no ${variant === 'civ5' ? "Civilization V's " : ''}Earth on the '${topologyId}' grid.`);
     }
     id() {
-        return exports.earthGeneratorId;
+        return EarthMap_1.earthGeneratorId;
     }
     async generate() {
-        return Array.from(this._map.terrain.replace(/\n/g, '')).map((terrainId) => new terrainLookup[terrainId]());
+        const map = this._map;
+        if ('terrain' in map) {
+            return Array.from(map.terrain.replace(/\n/g, '')).map((terrainId) => new terrainLookup[terrainId]());
+        }
+        const topology = this.topology(), converted = this._terrainConverterRegistry.active() === null
+            ? new Civ1TerrainConverter_1.default().convert(map.map, (0, LayeredMap_1.decodeLayeredMap)(map.map, topology), topology)
+            : this._terrainConverterRegistry.convert(map.map, topology);
+        return converted.map(({ terrain }) => terrain);
     }
 }
 exports.Earth = Earth;
+/** Civilization V's Earth, on the hexagonal grid only, in its own sizes (`hexEarthMaps`). */
+class Civ5Earth extends Earth {
+    static hexEarthVariant() {
+        return 'civ5';
+    }
+    id() {
+        return EarthMap_1.civ5EarthGeneratorId;
+    }
+}
+exports.Civ5Earth = Civ5Earth;
 exports.default = Earth;
 //# sourceMappingURL=Earth.js.map
