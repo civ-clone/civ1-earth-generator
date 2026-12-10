@@ -34,10 +34,11 @@ export declare class EarthStartTileByPlace extends EarthStartTile {
   /** The place's override for `world`'s map, or `null` when it has none, or it's off the map or on one of `others`. */
   overrideOn(world: World, others: Tile[]): Tile | null;
   /**
-   * The land nearest the place on `world`, kept away from `others`, as described above. It keeps to the land joined to
-   *  the nearest land (not across the sea), at each spacing in turn, preferring there Grassland, Plains or River with
-   *  room around it (at least half the squares within 2 steps land, not Arctic), then Grassland, Plains or River, then
-   *  any of it. Only when none of that land is free does it look across the sea, at each spacing in turn.
+   * The land nearest the place on `world`, kept away from `others`, as described above. It looks first on the land
+   *  joined to the nearest land (through the ice too, not across the sea) at 4 then 3 steps from the others, preferring
+   *  there Grassland, Plains or River with room around it (at least half the squares within 2 steps land, not Arctic),
+   *  then Grassland, Plains or River, then any of it; then across the sea at 4 then 3 steps; and only then the same at
+   *  2 then 1 step.
    */
   searchOn(world: World, others: Tile[]): Tile | null;
 }
