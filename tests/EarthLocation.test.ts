@@ -674,6 +674,58 @@ describe('Start tiles by place', (): void => {
     });
   });
 
+  it('keeps crowded starts well spaced', (): void => {
+    // Two at Nuuk, where Greenland's coast is narrow. On Civilization V's Earth it's narrower still, between ice and
+    //  sea, with no room for two 3 steps apart within reach.
+    const placed = [0, 1].map(() => class extends Civilization {}),
+      registry = registryWith(
+        ...placed.map(
+          (CivilizationType) =>
+            new EarthStartPlace(CivilizationType, 64.2, -51.7)
+        )
+      );
+
+    worlds
+      .filter(({ generatorId }) => generatorId === 'earth')
+      .forEach((world) => {
+        const stand = worldOf(world),
+          starts = registry
+            .entries()
+            .map((startTile) =>
+              (startTile as EarthStartTile).startTileForMapOrNull(stand)
+            )
+            .filter((tile): tile is Tile => tile !== null),
+          byPlace = placed.map((CivilizationType) =>
+            registry.getStartTileByCivilizationAndWorld(CivilizationType, stand)
+          );
+
+        const greenland = landmass(
+          world,
+          nearest(world, [64.2, -51.7], (at) => !isWater(world, at))!
+        );
+
+        byPlace.forEach((start, index) => {
+          // On Greenland, its coast joined through the ice, not across the sea, on the square maps, where it's big
+          //  enough for both 3 steps apart. (On the hexagonal maps the second goes across to the nearest land with room.)
+          if (world.topologyId === 'square') {
+            expect(on(greenland, { x: start.x(), y: start.y() }), world.key)
+              .true;
+          }
+
+          // At least 3 steps from every other start, by place or not.
+          [
+            ...starts.filter((other) => !byPlace.includes(other)),
+            ...byPlace.filter((_, other) => other !== index),
+          ].forEach((other) =>
+            expect(
+              world.topology.steps(start.x(), start.y(), other.x(), other.y()),
+              world.key
+            ).least(3)
+          );
+        });
+      });
+  });
+
   it('works out many places quickly', (): void => {
     const places = Array.from({ length: 40 }, (_, index) => {
         class Placed extends Civilization {}

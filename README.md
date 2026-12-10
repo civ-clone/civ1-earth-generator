@@ -41,10 +41,10 @@ Pada land on each map.
 `EarthStartTileRegistry` also gives a start for a civilization with no start tile of its own on the map, from where a
 plugin places it on the real Earth (core-world-generator's `EarthStartPlace`, registered with its
 `EarthStartPlaceRegistry`), as an `EarthStartTileByPlace`. On each map, that's the place's override for the map if it
-has one, unless it's off the map or on another start. Otherwise it's the land nearest the place within 6 steps, not
-Arctic or a polar row, that's at least 4 steps from every other start (then 3, 2 or 1). It keeps to the land joined to
-the nearest land if any of it is free, at any spacing, and there prefers Grassland, Plains or River with room around
-it, over nearer, poorer land. Starts by place are worked out
-in the order the places were registered, each kept away from those before it, so registering another place can move a
-later one. Nothing random is drawn, so a seeded game seats the same. With no place registered, the start tiles are
-exactly as registered.
+has one, unless it's off the map or on another start. Otherwise it's land within 6 steps of the place, not Arctic or a
+polar row, as far as it can from every other start: on the land joined to the nearest land (through the ice too) 4 then
+3 steps away, preferring Grassland, Plains or River with room around it over nearer, poorer land; then across the sea 4
+or 3 steps away; and only then 2 or 1 step away, in the same order. Starts by place are worked out in the order the
+places were registered, each kept away from those before it, so registering another place can move a later one.
+Nothing random is drawn, so a seeded game seats the same. With no place registered, the start tiles are exactly as
+registered.
