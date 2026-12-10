@@ -646,6 +646,34 @@ describe('Start tiles by place', (): void => {
       });
   });
 
+  it('keeps to the land joined to the nearest rather than cross the sea', (): void => {
+    // Lisbon, and Porto just north of it: crowded by the start tiles round the Mediterranean, but not to North Africa.
+    const registry = registryWith(
+      new EarthStartPlace(Khmer, 38.7, -9.1),
+      new EarthStartPlace(Khmer2, 41.15, -8.6)
+    );
+
+    worlds.forEach((world) => {
+      const stand = worldOf(world),
+        iberia = landmass(
+          world,
+          nearest(world, [38.7, -9.1], (at) => !isWater(world, at))!
+        );
+
+      [Khmer, Khmer2].forEach((CivilizationType) => {
+        const tile = registry.getStartTileByCivilizationAndWorld(
+          CivilizationType,
+          stand
+        );
+
+        expect(
+          on(iberia, { x: tile.x(), y: tile.y() }),
+          `${CivilizationType.name} on ${world.key}`
+        ).true;
+      });
+    });
+  });
+
   it('works out many places quickly', (): void => {
     const places = Array.from({ length: 40 }, (_, index) => {
         class Placed extends Civilization {}
