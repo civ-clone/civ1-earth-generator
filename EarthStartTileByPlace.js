@@ -19,9 +19,9 @@ exports.spacings = [4, 3, 2, 1];
  *
  * On each map: the place's override for it (`overrideOn`), unless that's off the map or on another start, placed as
  *  given; or else (`searchOn`) the land nearest the place (`lib/earthLocation`), not Arctic or a polar row, at least 4
- *  steps from every other start, then 3, 2 or 1, within 6 steps, preferring Grassland, Plains or River with room
- *  around it: nearest first, then the shortest distance, then the grid's order. No random number is drawn,
- *  so a world always gives the same start. `null` when the world isn't one of the Earths, or there's no land free
+ *  steps from every other start, then 3, 2 or 1, within 6 steps, keeping to the land joined to the nearest if it can
+ *  and preferring Grassland, Plains or River with room around it there: nearest first, then the shortest distance,
+ *  then the grid's order. No random number is drawn, so a world always gives the same start. `null` when the world isn't one of the Earths, or there's no land free
  *  within reach.
  */
 class EarthStartTileByPlace extends EarthStartTile_1.default {
@@ -57,9 +57,10 @@ class EarthStartTileByPlace extends EarthStartTile_1.default {
         return world.get(override.x, override.y);
     }
     /**
-     * The land nearest the place on `world`, kept away from `others`, as described above. At each spacing it prefers
-     *  Grassland, Plains or River with room around it (at least half the land within 2 steps), then Grassland, Plains or
-     *  River, then any land.
+     * The land nearest the place on `world`, kept away from `others`, as described above. It keeps to the land joined to
+     *  the nearest land (not across the sea), at each spacing in turn, preferring there Grassland, Plains or River with
+     *  room around it (at least half the squares within 2 steps land, not Arctic), then Grassland, Plains or River, then
+     *  any of it. Only when none of that land is free does it look across the sea, at each spacing in turn.
      */
     searchOn(world, others) {
         const height = world.height(), centre = (0, earthLocation_1.default)(world.topologyId(), world.generatorId(), world.width(), height, this._place.latitude(), this._place.longitude());
@@ -82,24 +83,48 @@ class EarthStartTileByPlace extends EarthStartTile_1.default {
             tile.y() < height - 1)
             .sort((a, b) => a.steps - b.steps || a.distance - b.distance || a.index - b.index)
             .map(({ tile }) => tile);
-        const good = (tile) => [Grassland_1.default, Plains_1.default, River_1.default].some((TerrainType) => tile.terrain() instanceof TerrainType), roomy = (tile) => {
+        const land = (tile) => tile.isLand() && !(tile.terrain() instanceof Arctic_1.default), good = (tile) => [Grassland_1.default, Plains_1.default, River_1.default].some((TerrainType) => tile.terrain() instanceof TerrainType), roomy = (tile) => {
             const around = topology
                 .area(tile.x(), tile.y(), 2)
                 .filter(([x, y]) => topology.steps(tile.x(), tile.y(), x, y) <= 2);
-            return (around.filter(([x, y]) => world.get(x, y).isLand()).length * 2 >=
+            return (around.filter(([x, y]) => land(world.get(x, y))).length * 2 >=
                 around.length);
-        }, preferences = [
-            (tile) => good(tile) && roomy(tile),
-            good,
-            () => true,
-        ];
-        for (const spacing of exports.spacings) {
-            const spaced = candidates.filter((tile) => others.every((other) => topology.steps(tile.x(), tile.y(), other.x(), other.y()) >= spacing));
-            for (const preferred of preferences) {
-                const found = spaced.find(preferred);
-                if (found !== undefined) {
-                    return found;
+        }, 
+        // The land joined to the nearest candidate, within reach: better land is only looked for there, not over the sea.
+        home = new Set(candidates.slice(0, 1)), queue = candidates.slice(0, 1);
+        while (queue.length > 0) {
+            const tile = queue.shift();
+            topology.directions().forEach((direction) => {
+                const next = topology.neighbour(tile.x(), tile.y(), direction);
+                if (next === null) {
+                    return;
                 }
+                const nextTile = world.get(next[0], next[1]);
+                if (!home.has(nextTile) &&
+                    land(nextTile) &&
+                    topology.steps(centre.x, centre.y, next[0], next[1]) <= exports.reach) {
+                    home.add(nextTile);
+                    queue.push(nextTile);
+                }
+            });
+        }
+        const onHome = (tile) => home.has(tile), spacedFrom = (spacing) => (tile) => others.every((other) => topology.steps(tile.x(), tile.y(), other.x(), other.y()) >= spacing), 
+        // Every spacing on the land joined to the nearest, preferring better land there; only then across the sea.
+        tiers = [
+            ...exports.spacings.flatMap((spacing) => [
+                (tile) => spacedFrom(spacing)(tile) &&
+                    onHome(tile) &&
+                    good(tile) &&
+                    roomy(tile),
+                (tile) => spacedFrom(spacing)(tile) && onHome(tile) && good(tile),
+                (tile) => spacedFrom(spacing)(tile) && onHome(tile),
+            ]),
+            ...exports.spacings.map(spacedFrom),
+        ];
+        for (const tier of tiers) {
+            const found = candidates.find(tier);
+            if (found !== undefined) {
+                return found;
             }
         }
         return null;

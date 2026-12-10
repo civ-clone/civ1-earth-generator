@@ -33,6 +33,9 @@ import EarthStartTileRegistry from '../EarthStartTileRegistry';
 import Generator from '@civ-clone/core-world-generator/Generator';
 import { ITopology } from '@civ-clone/core-world/Topology';
 import Arctic from '@civ-clone/base-terrain-arctic/Arctic';
+import Grassland from '@civ-clone/base-terrain-grassland/Grassland';
+import Plains from '@civ-clone/base-terrain-plains/Plains';
+import River from '@civ-clone/base-terrain-river/River';
 import Land from '@civ-clone/core-terrain/Types/Land';
 import Ocean from '@civ-clone/base-terrain-ocean/Ocean';
 import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
@@ -613,6 +616,62 @@ describe('Start tiles by place', (): void => {
 
     expect([khmer2.x(), khmer2.y()]).eql([first.x(), first.y()]);
     expect([khmer.x(), khmer.y()]).not.eql([first.x(), first.y()]);
+  });
+
+  it('prefers Grassland, Plains or River over nearer, poorer land', (): void => {
+    // Quito and Lhasa, in the Andes and on the Tibetan plateau.
+    const registry = registryWith(
+      new EarthStartPlace(Khmer, -0.2, -78.5),
+      new EarthStartPlace(Khmer2, 29.6, 91.1)
+    );
+
+    worlds
+      .filter(({ topologyId }) => topologyId === 'hex-odd-r')
+      .forEach((world) => {
+        const stand = worldOf(world);
+
+        [Khmer, Khmer2].forEach((CivilizationType) => {
+          const tile = registry.getStartTileByCivilizationAndWorld(
+            CivilizationType,
+            stand
+          );
+
+          expect(
+            [Grassland, Plains, River].some(
+              (TerrainType) => tile.terrain() instanceof TerrainType
+            ),
+            `${CivilizationType.name} on ${world.key}`
+          ).true;
+        });
+      });
+  });
+
+  it('keeps to the land joined to the nearest rather than cross the sea', (): void => {
+    // Lisbon, and Porto just north of it: crowded by the start tiles round the Mediterranean, but not to North Africa.
+    const registry = registryWith(
+      new EarthStartPlace(Khmer, 38.7, -9.1),
+      new EarthStartPlace(Khmer2, 41.15, -8.6)
+    );
+
+    worlds.forEach((world) => {
+      const stand = worldOf(world),
+        iberia = landmass(
+          world,
+          nearest(world, [38.7, -9.1], (at) => !isWater(world, at))!
+        );
+
+      [Khmer, Khmer2].forEach((CivilizationType) => {
+        const tile = registry.getStartTileByCivilizationAndWorld(
+          CivilizationType,
+          stand
+        );
+
+        expect(
+          on(iberia, { x: tile.x(), y: tile.y() }),
+          `${CivilizationType.name} on ${world.key}`
+        ).true;
+      });
+    });
   });
 
   it('works out many places quickly', (): void => {

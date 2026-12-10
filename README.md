@@ -42,7 +42,9 @@ Pada land on each map.
 plugin places it on the real Earth (core-world-generator's `EarthStartPlace`, registered with its
 `EarthStartPlaceRegistry`), as an `EarthStartTileByPlace`. On each map, that's the place's override for the map if it
 has one, unless it's off the map or on another start. Otherwise it's the land nearest the place within 6 steps, not
-Arctic or a polar row, that's at least 4 steps from every other start (then 3, 2 or 1). Starts by place are worked out
+Arctic or a polar row, that's at least 4 steps from every other start (then 3, 2 or 1). It keeps to the land joined to
+the nearest land if any of it is free, at any spacing, and there prefers Grassland, Plains or River with room around
+it, over nearer, poorer land. Starts by place are worked out
 in the order the places were registered, each kept away from those before it, so registering another place can move a
 later one. Nothing random is drawn, so a seeded game seats the same. With no place registered, the start tiles are
 exactly as registered.
