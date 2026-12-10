@@ -13,7 +13,7 @@ export declare const spacings: number[];
  *
  * On each map: the place's override for it (`overrideOn`), unless that's off the map or on another start, placed as
  *  given; or else (`searchOn`) the land nearest the place (`lib/earthLocation`), not Arctic or a polar row, at least 4
- *  steps from every other start, then 3, 2 or 1, within 6 steps, preferring Grassland, Plains or River with room
+ *  steps from every other start, then 3, 2 or 1, within 6 steps, preferring, on the land joined to the nearest, Grassland, Plains or River with room
  *  around it: nearest first, then the shortest distance, then the grid's order. No random number is drawn,
  *  so a world always gives the same start. `null` when the world isn't one of the Earths, or there's no land free
  *  within reach.
@@ -34,9 +34,10 @@ export declare class EarthStartTileByPlace extends EarthStartTile {
   /** The place's override for `world`'s map, or `null` when it has none, or it's off the map or on one of `others`. */
   overrideOn(world: World, others: Tile[]): Tile | null;
   /**
-   * The land nearest the place on `world`, kept away from `others`, as described above. At each spacing it prefers
-   *  Grassland, Plains or River with room around it (at least half the land within 2 steps), then Grassland, Plains or
-   *  River, then any land.
+   * The land nearest the place on `world`, kept away from `others`, as described above. At each spacing it keeps to the
+   *  land joined to the nearest land (not across the sea) if it can, and there prefers Grassland, Plains or River with
+   *  room around it (at least half the squares within 2 steps land, not Arctic), then Grassland, Plains or River, then
+   *  any of it; then any land.
    */
   searchOn(world: World, others: Tile[]): Tile | null;
 }
