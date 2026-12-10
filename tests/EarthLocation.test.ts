@@ -680,14 +680,8 @@ describe('Start tiles by place', (): void => {
     const placed = [0, 1].map(() => class extends Civilization {}),
       registry = registryWith(
         ...placed.map(
-          (CivilizationType, index) =>
-            new EarthStartPlace(
-              CivilizationType,
-              ...((index < 2 ? [64.2, -51.7] : [64.1, -21.9]) as [
-                number,
-                number
-              ])
-            )
+          (CivilizationType) =>
+            new EarthStartPlace(CivilizationType, 64.2, -51.7)
         )
       );
 
@@ -705,21 +699,30 @@ describe('Start tiles by place', (): void => {
             registry.getStartTileByCivilizationAndWorld(CivilizationType, stand)
           );
 
-        byPlace.forEach((start) =>
-          starts
-            .filter((other) => other !== start)
-            .forEach((other) =>
-              expect(
-                world.topology.steps(
-                  start.x(),
-                  start.y(),
-                  other.x(),
-                  other.y()
-                ),
-                world.key
-              ).least(3)
-            )
+        const greenland = landmass(
+          world,
+          nearest(world, [64.2, -51.7], (at) => !isWater(world, at))!
         );
+
+        byPlace.forEach((start, index) => {
+          // On Greenland, its coast joined through the ice, not across the sea, on the square maps, where it's big
+          //  enough for both 3 steps apart. (On the hexagonal maps the second goes across to the nearest land with room.)
+          if (world.topologyId === 'square') {
+            expect(on(greenland, { x: start.x(), y: start.y() }), world.key)
+              .true;
+          }
+
+          // At least 3 steps from every other start, by place or not.
+          [
+            ...starts.filter((other) => !byPlace.includes(other)),
+            ...byPlace.filter((_, other) => other !== index),
+          ].forEach((other) =>
+            expect(
+              world.topology.steps(start.x(), start.y(), other.x(), other.y()),
+              world.key
+            ).least(3)
+          );
+        });
       });
   });
 

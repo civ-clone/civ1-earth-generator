@@ -12,11 +12,12 @@ export declare const spacings: number[];
  *  (`EarthStartTileRegistry`, which works out every start by place on a world together, in order, and remembers them).
  *
  * On each map: the place's override for it (`overrideOn`), unless that's off the map or on another start, placed as
- *  given; or else (`searchOn`) the land nearest the place (`lib/earthLocation`), not Arctic or a polar row, at least 4
- *  steps from every other start, then 3, 2 or 1, within 6 steps, keeping to the land joined to the nearest if it can
- *  and preferring Grassland, Plains or River with room around it there: nearest first, then the shortest distance,
- *  then the grid's order. No random number is drawn, so a world always gives the same start. `null` when the world isn't one of the Earths, or there's no land free
- *  within reach.
+ *  given; or else (`searchOn`) land within 6 steps of the place (`lib/earthLocation`), not Arctic or a polar row, as
+ *  far as it can from every other start: on the land joined to the nearest land (through the ice too) 4 then 3 steps
+ *  away, preferring there Grassland, Plains or River with room around it; then across the sea 4 then 3 steps away; and
+ *  only then the same 2 then 1 step away: nearest first, then the shortest distance, then the grid's order. No random
+ *  number is drawn, so a world always gives the same start. `null` when the world isn't one of the Earths, or there's
+ *  no land free within reach.
  */
 export declare class EarthStartTileByPlace extends EarthStartTile {
   private _place;
