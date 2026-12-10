@@ -2,6 +2,9 @@ import EarthStartPlace, {
   earthMapKey,
 } from '@civ-clone/core-world-generator/EarthStartPlace';
 import Arctic from '@civ-clone/base-terrain-arctic/Arctic';
+import Grassland from '@civ-clone/base-terrain-grassland/Grassland';
+import Plains from '@civ-clone/base-terrain-plains/Plains';
+import River from '@civ-clone/base-terrain-river/River';
 import EarthStartTile from './EarthStartTile';
 import Tile from '@civ-clone/core-world/Tile';
 import World from '@civ-clone/core-world/World';
@@ -18,9 +21,10 @@ export const spacings = [4, 3, 2, 1];
  *  @civ-clone/core-world-generator), for a civilization with no start tile of its own on the map
  *  (`EarthStartTileRegistry`, which works out every start by place on a world together, in order, and remembers them).
  *
- * On each map (`findOn`): the place's override for it, unless that's off the map or on another start; or else the land
- *  nearest the place (`lib/earthLocation`), not Arctic or a polar row, at least 4 steps from every other start, then 3,
- *  2 or 1, within 6 steps: nearest first, then the shortest distance, then the grid's order. No random number is drawn,
+ * On each map: the place's override for it (`overrideOn`), unless that's off the map or on another start, placed as
+ *  given; or else (`searchOn`) the land nearest the place (`lib/earthLocation`), not Arctic or a polar row, at least 4
+ *  steps from every other start, then 3, 2 or 1, within 6 steps, preferring Grassland, Plains or River with room
+ *  around it: nearest first, then the shortest distance, then the grid's order. No random number is drawn,
  *  so a world always gives the same start. `null` when the world isn't one of the Earths, or there's no land free
  *  within reach.
  */
@@ -53,16 +57,51 @@ export class EarthStartTileByPlace extends EarthStartTile {
     return this._resolve(this, world);
   }
 
-  /** The start on `world`, kept away from `others`, as described above. */
-  findOn(world: World, others: Tile[]): Tile | null {
-    const topologyId = world.topologyId(),
-      generatorId = world.generatorId(),
-      width = world.width(),
+  /** The place's override for `world`'s map, or `null` when it has none, or it's off the map or on one of `others`. */
+  overrideOn(world: World, others: Tile[]): Tile | null {
+    const width = world.width(),
       height = world.height(),
-      centre = locateOnEarthMap(
-        topologyId,
-        generatorId,
+      override = this._place.override(
+        earthMapKey(world.topologyId(), world.generatorId(), width, height)
+      );
+
+    if (
+      override === null ||
+      locateOnEarthMap(
+        world.topologyId(),
+        world.generatorId(),
         width,
+        height,
+        0,
+        0
+      ) === null ||
+      !Number.isInteger(override.x) ||
+      !Number.isInteger(override.y) ||
+      override.x < 0 ||
+      override.x >= width ||
+      override.y < 0 ||
+      override.y >= height ||
+      others.some(
+        (other) => other.x() === override.x && other.y() === override.y
+      )
+    ) {
+      return null;
+    }
+
+    return world.get(override.x, override.y);
+  }
+
+  /**
+   * The land nearest the place on `world`, kept away from `others`, as described above. At each spacing it prefers
+   *  Grassland, Plains or River with room around it (at least half the land within 2 steps), then Grassland, Plains or
+   *  River, then any land.
+   */
+  searchOn(world: World, others: Tile[]): Tile | null {
+    const height = world.height(),
+      centre = locateOnEarthMap(
+        world.topologyId(),
+        world.generatorId(),
+        world.width(),
         height,
         this._place.latitude(),
         this._place.longitude()
@@ -70,25 +109,6 @@ export class EarthStartTileByPlace extends EarthStartTile {
 
     if (centre === null) {
       return null;
-    }
-
-    const override = this._place.override(
-      earthMapKey(topologyId, generatorId, width, height)
-    );
-
-    if (
-      override !== null &&
-      Number.isInteger(override.x) &&
-      Number.isInteger(override.y) &&
-      override.x >= 0 &&
-      override.x < width &&
-      override.y >= 0 &&
-      override.y < height &&
-      others.every(
-        (other) => other.x() !== override.x || other.y() !== override.y
-      )
-    ) {
-      return world.get(override.x, override.y);
     }
 
     const topology = world.topology(),
@@ -115,16 +135,40 @@ export class EarthStartTileByPlace extends EarthStartTile {
         )
         .map(({ tile }) => tile);
 
+    const good = (tile: Tile): boolean =>
+        [Grassland, Plains, River].some(
+          (TerrainType) => tile.terrain() instanceof TerrainType
+        ),
+      roomy = (tile: Tile): boolean => {
+        const around = topology
+          .area(tile.x(), tile.y(), 2)
+          .filter(([x, y]) => topology.steps(tile.x(), tile.y(), x, y) <= 2);
+
+        return (
+          around.filter(([x, y]) => world.get(x, y).isLand()).length * 2 >=
+          around.length
+        );
+      },
+      preferences: ((tile: Tile) => boolean)[] = [
+        (tile) => good(tile) && roomy(tile),
+        good,
+        () => true,
+      ];
+
     for (const spacing of spacings) {
-      const found = candidates.find((tile) =>
+      const spaced = candidates.filter((tile) =>
         others.every(
           (other) =>
             topology.steps(tile.x(), tile.y(), other.x(), other.y()) >= spacing
         )
       );
 
-      if (found !== undefined) {
-        return found;
+      for (const preferred of preferences) {
+        const found = spaced.find(preferred);
+
+        if (found !== undefined) {
+          return found;
+        }
       }
     }
 

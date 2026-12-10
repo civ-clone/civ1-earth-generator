@@ -497,10 +497,13 @@ describe('Start tiles by place', (): void => {
       [...others, khmer].forEach((other) =>
         expect(steps(khmer2, other), world.key).least(4)
       );
-      // The same each time: nothing random.
-      expect(registry.getStartTileByCivilizationAndWorld(Khmer, stand)).equal(
-        khmer
-      );
+      // The same each time, from a fresh registry and world: nothing random.
+      const again = registryWith(
+        new EarthStartPlace(Khmer, 13.4, 103.9),
+        new EarthStartPlace(Khmer2, 13.4, 103.9)
+      ).getStartTileByCivilizationAndWorld(Khmer2, worldOf(world));
+
+      expect([again.x(), again.y()], world.key).eql([khmer2.x(), khmer2.y()]);
     });
 
     expect(registry.getByCivilization(Khmer)).instanceOf(EarthStartTileByPlace);
@@ -583,10 +586,33 @@ describe('Start tiles by place', (): void => {
       angkor = locate(hex, [13.4, 103.9]);
 
     expect([onSquare.x(), onSquare.y()]).eql([66, 25]);
+    expect(registry.byPlace()[0].startTileForMapOrNull(worldOf(square))).null;
     expect(onHex.isLand()).true;
     expect(hex.topology.steps(onHex.x(), onHex.y(), angkor.x, angkor.y)).most(
       6
     );
+  });
+
+  it("puts an override before an earlier place's search", (): void => {
+    const [world] = worlds,
+      stand = worldOf(world),
+      first = registryWith(
+        new EarthStartPlace(Khmer, 13.4, 103.9)
+      ).getStartTileByCivilizationAndWorld(Khmer, stand),
+      registry = registryWith(
+        new EarthStartPlace(Khmer, 13.4, 103.9),
+        new EarthStartPlace(Khmer2, 0, 0, {
+          [placeMapKey('square', 'earth', 80, 50)]: {
+            x: first.x(),
+            y: first.y(),
+          },
+        })
+      ),
+      khmer = registry.getStartTileByCivilizationAndWorld(Khmer, stand),
+      khmer2 = registry.getStartTileByCivilizationAndWorld(Khmer2, stand);
+
+    expect([khmer2.x(), khmer2.y()]).eql([first.x(), first.y()]);
+    expect([khmer.x(), khmer.y()]).not.eql([first.x(), first.y()]);
   });
 
   it('works out many places quickly', (): void => {
@@ -633,6 +659,8 @@ describe('Start tiles by place', (): void => {
       world.starts.Roman.y,
     ]);
     expect([khmer.x(), khmer.y()]).eql([1, 2]);
-    expect(registry.getByCivilization(Roman)).instanceOf(EarthStartTile);
+    expect(registry.getByCivilization(Roman)).not.instanceOf(
+      EarthStartTileByPlace
+    );
   });
 });

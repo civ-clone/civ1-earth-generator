@@ -74,8 +74,9 @@ class EarthStartTileRegistry extends CivilizationStartTileRegistry_1.default {
         }
     }
     /**
-     * `startTile`'s start on `world`: none where its civilization has a start tile of its own; otherwise kept away from
-     *  every start tile registered and every start by place before it. They're worked out together for a world, once for
+     * `startTile`'s start on `world`: none where its civilization has a start tile of its own; otherwise its override,
+     *  kept off every start tile registered and every override before it, or else its search, kept away from those and
+     *  every start by place searched before it. They're worked out together for a world, once for
      *  each change to either registry.
      */
     startTileByPlaceOn(startTile, world) {
@@ -99,10 +100,19 @@ class EarthStartTileRegistry extends CivilizationStartTileRegistry_1.default {
                     others.push(tile);
                 }
             });
-            byPlace.forEach((byPlaceStartTile) => {
-                const tile = own.has(byPlaceStartTile.civilizationType())
-                    ? null
-                    : byPlaceStartTile.findOn(world, others);
+            const placed = byPlace.filter((byPlaceStartTile) => !own.has(byPlaceStartTile.civilizationType()));
+            // The overrides first, so an earlier place's search never takes a later one's override; then the searches.
+            placed.forEach((byPlaceStartTile) => {
+                const tile = byPlaceStartTile.overrideOn(world, others);
+                if (tile !== null) {
+                    others.push(tile);
+                    tiles.set(byPlaceStartTile, tile);
+                }
+            });
+            placed
+                .filter((byPlaceStartTile) => !tiles.has(byPlaceStartTile))
+                .forEach((byPlaceStartTile) => {
+                const tile = byPlaceStartTile.searchOn(world, others);
                 if (tile !== null) {
                     others.push(tile);
                 }

@@ -31,8 +31,9 @@ export declare class EarthStartTileRegistry extends CivilizationStartTileRegistr
     world: World
   ): Tile;
   /**
-   * `startTile`'s start on `world`: none where its civilization has a start tile of its own; otherwise kept away from
-   *  every start tile registered and every start by place before it. They're worked out together for a world, once for
+   * `startTile`'s start on `world`: none where its civilization has a start tile of its own; otherwise its override,
+   *  kept off every start tile registered and every override before it, or else its search, kept away from those and
+   *  every start by place searched before it. They're worked out together for a world, once for
    *  each change to either registry.
    */
   startTileByPlaceOn(
