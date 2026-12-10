@@ -6,15 +6,18 @@ const CivilizationStartTileRegistry_1 = require("./CivilizationStartTileRegistry
 const Earth_1 = require("./Earth");
 const EarthStartTile_1 = require("./EarthStartTile");
 const EarthStartTileByPlace_1 = require("./EarthStartTileByPlace");
+const sameEntries = (a, b) => a.length === b.length && a.every((entry, index) => entry === b[index]);
 /**
- * The start tiles on the Earth: each civilization's registered here, and then, for a civilization with none, its start
- *  by place (`EarthStartPlace`, registered with `earthStartPlaces`, @civ-clone/core-world-generator's), as an
- *  `EarthStartTileByPlace`. With no place registered, it's exactly the start tiles registered.
+ * The start tiles on the Earth: each civilization's registered here, and then a start by place (`EarthStartPlace`,
+ *  registered with `earthStartPlaces`, @civ-clone/core-world-generator's) for each civilization with one, as an
+ *  `EarthStartTileByPlace`. A civilization's start by place is used on a map where it has no start tile of its own.
+ *  With no place registered, it's exactly the start tiles registered.
  */
 class EarthStartTileRegistry extends CivilizationStartTileRegistry_1.default {
     constructor(earthStartPlaces = EarthStartPlaceRegistry_1.instance) {
         super();
         this._byPlace = new WeakMap();
+        this._startsByPlace = new WeakMap();
         this._earthStartPlaces = earthStartPlaces;
     }
     /** The start tiles registered here, on the Earth. */
@@ -23,16 +26,15 @@ class EarthStartTileRegistry extends CivilizationStartTileRegistry_1.default {
             .entries()
             .filter((startTile) => startTile.mapGenerator() === Earth_1.default);
     }
-    /** The start tiles by place, for each civilization registered with a place and no start tile here, in order. */
+    /** The start tiles by place, one for each civilization with a place (the last registered for it), in order. */
     byPlace() {
-        const registered = this.registered().map((startTile) => startTile.civilizationType()), seen = new Set();
+        const seen = new Set();
         return this._earthStartPlaces
             .entries()
             .reverse()
             .filter((place) => {
             const CivilizationType = place.civilizationType();
-            if (registered.includes(CivilizationType) ||
-                seen.has(CivilizationType)) {
+            if (seen.has(CivilizationType)) {
                 return false;
             }
             seen.add(CivilizationType);
@@ -57,20 +59,64 @@ class EarthStartTileRegistry extends CivilizationStartTileRegistry_1.default {
             return startTile;
         }
     }
-    startTileForPlace(place) {
-        let startTile = this._byPlace.get(place);
-        if (startTile === undefined) {
-            // Kept away from every start tile registered and every start by place before it.
-            startTile = new EarthStartTileByPlace_1.default(place, (world) => {
-                const byPlace = this.byPlace(), before = byPlace.slice(0, byPlace.indexOf(startTile));
-                return [...this.registered(), ...before]
-                    .map((other) => other instanceof EarthStartTile_1.default
+    /** The civilization's own start tile on `world`, or else its start by place there. */
+    getStartTileByCivilizationAndWorld(CivilizationType, world) {
+        var _a;
+        try {
+            return super.getStartTileByCivilizationAndWorld(CivilizationType, world);
+        }
+        catch (e) {
+            const startTile = this.byPlace().find((startTile) => startTile.civilizationType() === CivilizationType), tile = (_a = startTile === null || startTile === void 0 ? void 0 : startTile.startTileForMapOrNull(world)) !== null && _a !== void 0 ? _a : null;
+            if (tile === null) {
+                throw e;
+            }
+            return tile;
+        }
+    }
+    /**
+     * `startTile`'s start on `world`: none where its civilization has a start tile of its own; otherwise kept away from
+     *  every start tile registered and every start by place before it. They're worked out together for a world, once for
+     *  each change to either registry.
+     */
+    startTileByPlaceOn(startTile, world) {
+        var _a;
+        const registered = this.registered(), byPlace = this.byPlace();
+        let starts = this._startsByPlace.get(world);
+        if (starts === undefined ||
+            !sameEntries(starts.registered, registered) ||
+            !sameEntries(starts.byPlace, byPlace)) {
+            const own = new Map(), others = [], tiles = new Map();
+            registered.forEach((other) => {
+                const tile = other instanceof EarthStartTile_1.default
                     ? other.startTileForMapOrNull(world)
                     : world.topologyId() === 'square'
                         ? other.startTileForMap(world)
-                        : null)
-                    .filter((tile) => tile !== null);
+                        : null;
+                if (tile !== null) {
+                    if (!own.has(other.civilizationType())) {
+                        own.set(other.civilizationType(), tile);
+                    }
+                    others.push(tile);
+                }
             });
+            byPlace.forEach((byPlaceStartTile) => {
+                const tile = own.has(byPlaceStartTile.civilizationType())
+                    ? null
+                    : byPlaceStartTile.findOn(world, others);
+                if (tile !== null) {
+                    others.push(tile);
+                }
+                tiles.set(byPlaceStartTile, tile);
+            });
+            starts = { registered, byPlace, tiles };
+            this._startsByPlace.set(world, starts);
+        }
+        return (_a = starts.tiles.get(startTile)) !== null && _a !== void 0 ? _a : null;
+    }
+    startTileForPlace(place) {
+        let startTile = this._byPlace.get(place);
+        if (startTile === undefined) {
+            startTile = new EarthStartTileByPlace_1.default(place, (startTile, world) => this.startTileByPlaceOn(startTile, world));
             this._byPlace.set(place, startTile);
         }
         return startTile;

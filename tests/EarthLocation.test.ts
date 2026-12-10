@@ -102,6 +102,8 @@ const worlds: EarthWorld[] = [
       const terrain = Array.from(map.terrain.replace(/\n/g, '')).map((letter) =>
         letter === 'O'
           ? new Ocean()
+          : letter === 'A'
+          ? new Arctic()
           : (new (class extends Terrain {})() as Terrain)
       );
 
@@ -525,25 +527,93 @@ describe('Start tiles by place', (): void => {
           .getByCivilization(CivilizationType)
           .startTileForMapOrNull(stand);
 
-        if (tile !== null) {
-          expect(tile.y(), world.key).within(1, world.height - 2);
-          expect(tile.terrain(), world.key).not.instanceOf(Arctic);
-        }
+        // On every map there's land free of ice within reach of both.
+        expect(tile, world.key).not.null;
+        expect(tile!.y(), world.key).within(1, world.height - 2);
+        expect(tile!.terrain(), world.key).not.instanceOf(Arctic);
       });
     });
   });
 
-  it('refuses an override off the map', (): void => {
+  it('ignores an override off the map or on another start', (): void => {
     const [world] = worlds,
+      stand = worldOf(world),
+      rome = world.starts.Roman,
       registry = registryWith(
         new EarthStartPlace(Khmer, 13.4, 103.9, {
           [placeMapKey('square', 'earth', 80, 50)]: { x: 80, y: 2 },
+        }),
+        new EarthStartPlace(Khmer2, 13.4, 103.9, {
+          [placeMapKey('square', 'earth', 80, 50)]: rome,
         })
+      ),
+      plain = registryWith(
+        new EarthStartPlace(Khmer, 13.4, 103.9),
+        new EarthStartPlace(Khmer2, 13.4, 103.9)
       );
 
-    expect(() =>
-      registry.getStartTileByCivilizationAndWorld(Khmer, worldOf(world))
-    ).throw(RangeError);
+    [Khmer, Khmer2].forEach((CivilizationType) => {
+      const tile = registry.getStartTileByCivilizationAndWorld(
+          CivilizationType,
+          stand
+        ),
+        expected = plain.getStartTileByCivilizationAndWorld(
+          CivilizationType,
+          stand
+        );
+
+      expect([tile.x(), tile.y()]).eql([expected.x(), expected.y()]);
+    });
+  });
+
+  it('uses a place on a map where the civilization has no start tile of its own', (): void => {
+    // A start tile on the square grid only.
+    const registry = registryWith(new EarthStartPlace(Khmer, 13.4, 103.9)),
+      squareOnly = new EarthStartTile(Khmer, { '80x50': { x: 66, y: 25 } }),
+      [square] = worlds,
+      hex = worlds.find(({ topologyId }) => topologyId === 'hex-odd-r')!;
+
+    registry.register(squareOnly);
+
+    const onSquare = registry.getStartTileByCivilizationAndWorld(
+        Khmer,
+        worldOf(square)
+      ),
+      onHex = registry.getStartTileByCivilizationAndWorld(Khmer, worldOf(hex)),
+      angkor = locate(hex, [13.4, 103.9]);
+
+    expect([onSquare.x(), onSquare.y()]).eql([66, 25]);
+    expect(onHex.isLand()).true;
+    expect(hex.topology.steps(onHex.x(), onHex.y(), angkor.x, angkor.y)).most(
+      6
+    );
+  });
+
+  it('works out many places quickly', (): void => {
+    const places = Array.from({ length: 40 }, (_, index) => {
+        class Placed extends Civilization {}
+
+        // Across south and east Asia.
+        return new EarthStartPlace(
+          Placed,
+          10 + (index % 8) * 4,
+          70 + Math.floor(index / 8) * 10
+        );
+      }),
+      registry = registryWith(...places),
+      started = Date.now();
+
+    worlds.forEach((world) => {
+      const stand = worldOf(world);
+
+      registry
+        .entries()
+        .forEach((startTile) =>
+          (startTile as EarthStartTile).startTileForMapOrNull(stand)
+        );
+    });
+
+    expect(Date.now() - started).below(2000);
   });
 
   it("keeps a civilization's own start tile, and takes an override", (): void => {

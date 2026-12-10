@@ -8,19 +8,29 @@ export declare const reach = 6;
 export declare const spacings: number[];
 /**
  * A civilization's start on this package's Earths from where it is on the real Earth (`EarthStartPlace`, from
- *  @civ-clone/core-world-generator), for a civilization with no start tile of its own (`EarthStartTileRegistry`).
+ *  @civ-clone/core-world-generator), for a civilization with no start tile of its own on the map
+ *  (`EarthStartTileRegistry`, which works out every start by place on a world together, in order, and remembers them).
  *
- * On each map, the place's override for it, or the land nearest the place (`lib/earthLocation`), not Arctic or a polar
- *  row, at least 4 steps from
- *  every start `others` gives, then 3, 2 or 1, within 6 steps: nearest first, then the shortest distance, then the
- *  grid's order. No random number is drawn, so a world always gives the same start. `null` when the world isn't one of
- *  the Earths, or there's no land free within reach.
+ * On each map (`findOn`): the place's override for it, unless that's off the map or on another start; or else the land
+ *  nearest the place (`lib/earthLocation`), not Arctic or a polar row, at least 4 steps from every other start, then 3,
+ *  2 or 1, within 6 steps: nearest first, then the shortest distance, then the grid's order. No random number is drawn,
+ *  so a world always gives the same start. `null` when the world isn't one of the Earths, or there's no land free
+ *  within reach.
  */
 export declare class EarthStartTileByPlace extends EarthStartTile {
   private _place;
-  private _others;
-  constructor(place: EarthStartPlace, others: (world: World) => Tile[]);
+  private _resolve;
+  /**
+   * @param place
+   * @param resolve gives this start on a world: the registry's `startTileByPlaceOn`.
+   */
+  constructor(
+    place: EarthStartPlace,
+    resolve: (startTile: EarthStartTileByPlace, world: World) => Tile | null
+  );
   place(): EarthStartPlace;
   startTileForMapOrNull(world: World): Tile | null;
+  /** The start on `world`, kept away from `others`, as described above. */
+  findOn(world: World, others: Tile[]): Tile | null;
 }
 export default EarthStartTileByPlace;

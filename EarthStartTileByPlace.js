@@ -11,41 +11,49 @@ exports.reach = 6;
 exports.spacings = [4, 3, 2, 1];
 /**
  * A civilization's start on this package's Earths from where it is on the real Earth (`EarthStartPlace`, from
- *  @civ-clone/core-world-generator), for a civilization with no start tile of its own (`EarthStartTileRegistry`).
+ *  @civ-clone/core-world-generator), for a civilization with no start tile of its own on the map
+ *  (`EarthStartTileRegistry`, which works out every start by place on a world together, in order, and remembers them).
  *
- * On each map, the place's override for it, or the land nearest the place (`lib/earthLocation`), not Arctic or a polar
- *  row, at least 4 steps from
- *  every start `others` gives, then 3, 2 or 1, within 6 steps: nearest first, then the shortest distance, then the
- *  grid's order. No random number is drawn, so a world always gives the same start. `null` when the world isn't one of
- *  the Earths, or there's no land free within reach.
+ * On each map (`findOn`): the place's override for it, unless that's off the map or on another start; or else the land
+ *  nearest the place (`lib/earthLocation`), not Arctic or a polar row, at least 4 steps from every other start, then 3,
+ *  2 or 1, within 6 steps: nearest first, then the shortest distance, then the grid's order. No random number is drawn,
+ *  so a world always gives the same start. `null` when the world isn't one of the Earths, or there's no land free
+ *  within reach.
  */
 class EarthStartTileByPlace extends EarthStartTile_1.default {
-    constructor(place, others) {
+    /**
+     * @param place
+     * @param resolve gives this start on a world: the registry's `startTileByPlaceOn`.
+     */
+    constructor(place, resolve) {
         super(place.civilizationType(), {});
         this._place = place;
-        this._others = others;
+        this._resolve = resolve;
     }
     place() {
         return this._place;
     }
     startTileForMapOrNull(world) {
+        return this._resolve(this, world);
+    }
+    /** The start on `world`, kept away from `others`, as described above. */
+    findOn(world, others) {
         const topologyId = world.topologyId(), generatorId = world.generatorId(), width = world.width(), height = world.height(), centre = (0, earthLocation_1.default)(topologyId, generatorId, width, height, this._place.latitude(), this._place.longitude());
         if (centre === null) {
             return null;
         }
         const override = this._place.override((0, EarthStartPlace_1.earthMapKey)(topologyId, generatorId, width, height));
-        if (override !== null) {
-            if (!Number.isInteger(override.x) ||
-                !Number.isInteger(override.y) ||
-                override.x < 0 ||
-                override.x >= width ||
-                override.y < 0 ||
-                override.y >= height) {
-                throw new RangeError(`EarthStartTileByPlace: ${this.civilizationType().name}'s start (${override.x}, ${override.y}) is off the ${width} x ${height} map.`);
-            }
+        if (override !== null &&
+            Number.isInteger(override.x) &&
+            Number.isInteger(override.y) &&
+            override.x >= 0 &&
+            override.x < width &&
+            override.y >= 0 &&
+            override.y < height &&
+            others.every((other) => other.x() !== override.x || other.y() !== override.y)) {
             return world.get(override.x, override.y);
         }
-        const topology = world.topology(), others = this._others(world), candidates = topology
+        const topology = world.topology(), candidates = topology
             .area(centre.x, centre.y, exports.reach)
             .map(([x, y], index) => ({
             index,

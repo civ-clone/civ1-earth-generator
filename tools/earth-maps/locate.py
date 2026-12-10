@@ -8,8 +8,9 @@ Writes `Maps/Locations.ts`: where a real place (a latitude and longitude) is on 
 - **Civilization V's Earth,** in each size: a Mercator projection (`hex/civ5.py`'s `civ5_xy`) refined by matching each
   map's land with the real land (`locate/register.py`), as Civilization V's Earth is drawn freely in places.
 
-It needs `land.bin` (`land.py`, from Natural Earth's land) and prints how far each map's start tiles are from where
-their capitals project, and where some well-known places land.
+It needs `land.bin` (`land.py`, from Natural Earth's land) and prints how closely the warp meets the control places and
+how well each Civilization V map's land agrees with the real land. `tests/EarthLocation.test.ts` checks the starts
+against their capitals, and where some well-known places land.
 
     cd tools/earth-maps
     python3 locate.py
