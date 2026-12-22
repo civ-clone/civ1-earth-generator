@@ -216,3 +216,7 @@ tools/earth-maps/lattice-*.pkl
 tools/earth-maps/preview.png
 __pycache__/
 tools/earth-maps/hex/preview-hex.png
+
+# pnpm's, local only: never committed (CI writes the workspace file)
+pnpm-workspace.yaml
+pnpm-lock.yaml
