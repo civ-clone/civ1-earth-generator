@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/civ1-earth-generator",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "main": "index.js",
   "repository": "git@github.com:civ-clone/civ1-earth-generator.git",
   "keywords": [
@@ -48,6 +48,6 @@
     "@civ-clone/core-terrain": "^0.1.4",
     "@civ-clone/core-terrain-layers": "^0.1.0",
     "@civ-clone/core-world": "^0.1.25",
-    "@civ-clone/core-world-generator": "^0.1.11"
+    "@civ-clone/core-world-generator": "^0.1.12"
   }
 }
